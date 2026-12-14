@@ -41,6 +41,22 @@ module.exports = {
         pathNot: ['^src/features/$1/', '^src/features/[^/]+/index\\.ts$'],
       },
     },
+    {
+      name: 'pages-only-from-routes',
+      comment:
+        'A page module is imported only by src/app/routes.ts (so no index.ts exports it). A page also ' +
+        'imported eagerly gets inlined by the build and its lazy sv-router route renders nothing.',
+      severity: 'error',
+      from: { pathNot: '^src/app/routes\\.ts$' },
+      to: { path: '^src/features/[^/]+/ui/[^/]+Page\\.svelte$' },
+    },
+    {
+      name: 'pages-only-lazy-from-routes',
+      comment: 'src/app/routes.ts imports pages only as () => import(...), the form sv-router treats as lazy.',
+      severity: 'error',
+      from: { path: '^src/app/routes\\.ts$' },
+      to: { path: '^src/features/[^/]+/ui/[^/]+Page\\.svelte$', dynamic: false },
+    },
   ],
   options: {
     doNotFollow: { path: 'node_modules' },

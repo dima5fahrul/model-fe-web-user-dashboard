@@ -34,7 +34,7 @@ Jangan commit nilai rahasia. `.env.example` hanya berisi kunci kosong.
 | `npm run lint` | oxlint, aturan layer (dependency-cruiser), typecheck tes visual |
 | `npm test` | Vitest (unit dan komponen) |
 | `npm run build` | svelte-check lalu build ke `dist/` dengan base `/app/` |
-| `npm run perf:budget` | Ukuran chunk; gagal kalau JS first-load > 140 KB gzip (`BUDGET_KB`) |
+| `npm run perf:budget` | Ukuran chunk; gagal kalau JS first-load > 100 KB gzip (`BUDGET_KB`) |
 | `npm run test:visual` | Paritas visual melawan prototype (lihat di bawah) |
 | `npm run test:smoke` | Semua rute build produksi di Chromium, API di-mock |
 

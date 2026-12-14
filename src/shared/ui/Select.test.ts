@@ -79,3 +79,58 @@ describe("Select", () => {
     expect(listbox.parentElement!.hasAttribute("data-radix-popper-content-wrapper")).toBe(true);
   });
 });
+
+describe("Select popup extras", () => {
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it("locks body scroll while open and restores it on close", async () => {
+    render(SelectProbe, { initial: "a" });
+    const trigger = screen.getByRole("combobox");
+    expect(document.body.hasAttribute("data-scroll-locked")).toBe(false);
+    await fireEvent.keyDown(trigger, { key: "Enter" });
+    await tick();
+    expect(document.body.getAttribute("data-scroll-locked")).toBe("1");
+    expect([...document.head.querySelectorAll("style")].some((s) => s.textContent?.includes("body[data-scroll-locked]"))).toBe(true);
+    const outside = new WheelEvent("wheel", { bubbles: true, cancelable: true });
+    document.body.dispatchEvent(outside);
+    expect(outside.defaultPrevented).toBe(true);
+    const inside = new WheelEvent("wheel", { bubbles: true, cancelable: true });
+    document.querySelector('[role="option"]')!.dispatchEvent(inside);
+    expect(inside.defaultPrevented).toBe(false);
+    await fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await tick();
+    expect(document.body.hasAttribute("data-scroll-locked")).toBe(false);
+    expect([...document.head.querySelectorAll("style")].some((s) => s.textContent?.includes("body[data-scroll-locked]"))).toBe(false);
+  });
+
+  it("places the popup and shows scroll buttons only in a scrollable direction", async () => {
+    const proto = HTMLElement.prototype;
+    const isViewport = (el: HTMLElement) => el.hasAttribute("data-radix-select-viewport");
+    const scrollHeight = vi.spyOn(proto, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) { return isViewport(this) ? 300 : 0; });
+    const clientHeight = vi.spyOn(proto, "clientHeight", "get").mockImplementation(function (this: HTMLElement) { return isViewport(this) ? 100 : 0; });
+    try {
+      render(SelectProbe, { initial: "a" });
+      await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+      await tick();
+      await flush();
+      await tick();
+      const wrapper = document.querySelector<HTMLElement>("[data-radix-popper-content-wrapper]")!;
+      expect(wrapper.getAttribute("style")).toContain("transform: translate(12px, 6px)");
+      expect(wrapper.getAttribute("style")).toContain("--radix-popper-available-height:");
+      expect(screen.getByRole("listbox").getAttribute("data-side")).toBe("bottom");
+      expect(document.querySelector(".modexa-select-scroll-up")).toBeNull();
+      const down = document.querySelector(".modexa-select-scroll:not(.modexa-select-scroll-up)")!;
+      expect(down.getAttribute("aria-hidden")).toBe("true");
+      expect(down.getAttribute("style")).toBe("flex-shrink: 0;");
+
+      const viewport = document.querySelector<HTMLElement>("[data-radix-select-viewport]")!;
+      viewport.scrollTop = 200;
+      await fireEvent.scroll(viewport);
+      expect(document.querySelector(".modexa-select-scroll-up")).toBeTruthy();
+      expect(document.querySelector(".modexa-select-scroll:not(.modexa-select-scroll-up)")).toBeNull();
+    } finally {
+      scrollHeight.mockRestore();
+      clientHeight.mockRestore();
+    }
+  });
+});

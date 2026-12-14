@@ -8,6 +8,8 @@
   import { locale } from "../i18n/locale.svelte";
   import Icon from "./Icon.svelte";
   import { getPortalContainer } from "./portal";
+  import { lockScroll } from "./scrollLock";
+  import { placePopper, unplacedStyle } from "./selectPopper";
   import "./Select.css";
 
   type Props = AriaAttributes & {
@@ -32,8 +34,6 @@
   const errorId = $derived(`${triggerId}-error`);
   const emptyOption = `${uid}-empty`;
   const contentId = `radix-${uid}-content`;
-  const SIDE_OFFSET = 6;
-  const COLLISION_PADDING = 12;
 
   let wrapper = $state<HTMLSpanElement | null>(null);
   let trigger = $state<HTMLButtonElement | null>(null);
@@ -43,7 +43,14 @@
   let highlighted = $state(-1);
   let invalid = $state(false);
   let isFormControl = $state(false);
-  let popperStyle = $state("");
+  let popper = $state<HTMLDivElement | null>(null);
+  let viewport = $state<HTMLDivElement | null>(null);
+  let popperStyle = $state(unplacedStyle);
+  let placedSide = $state("bottom");
+  let placedAlign = $state("start");
+  let positioned = $state(false);
+  let canScrollUp = $state(false);
+  let canScrollDown = $state(false);
 
   const selected = $derived(options.find((option) => option.value === value));
   const showError = $derived(invalid && required && !value);
@@ -69,15 +76,58 @@
     isFormControl = !!trigger?.closest("form");
   });
 
-  function position() {
-    if (!trigger) return;
-    const rect = trigger.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth || window.innerWidth;
-    const vh = document.documentElement.clientHeight || window.innerHeight;
-    const width = content?.offsetWidth ?? rect.width;
-    const x = Math.max(COLLISION_PADDING, Math.min(rect.left, vw - COLLISION_PADDING - width));
-    const y = rect.bottom + SIDE_OFFSET;
-    popperStyle = `position: fixed; left: 0px; top: 0px; transform: translate(${x}px, ${y}px); min-width: max-content; --radix-popper-transform-origin: 0% 0px; z-index: 100; --radix-popper-available-width: ${vw - COLLISION_PADDING * 2}px; --radix-popper-available-height: ${vh - y - COLLISION_PADDING}px; --radix-popper-anchor-width: ${rect.width}px; --radix-popper-anchor-height: ${rect.height}px;`;
+  // Floating UI keeps the popup placed while open (same middleware as Radix Popper).
+  $effect(() => {
+    if (!open || !trigger || !popper || !content) return;
+    return placePopper(trigger, popper, content, (placed) => {
+      popperStyle = placed.style;
+      placedSide = placed.side;
+      placedAlign = placed.align;
+      positioned = true;
+    });
+  });
+
+  // Page scroll is locked while open, as react-remove-scroll does for Radix.
+  $effect(() => {
+    if (!open) return;
+    return lockScroll(() => content);
+  });
+
+  // Scroll buttons exist only while the viewport can scroll that way (Radix checks after positioning).
+  $effect(() => {
+    if (!open || !positioned || !viewport) return;
+    const el = viewport;
+    const update = () => {
+      canScrollUp = el.scrollTop > 0;
+      canScrollDown = Math.ceil(el.scrollTop) < el.scrollHeight - el.clientHeight;
+    };
+    update();
+    el.addEventListener("scroll", update);
+    return () => el.removeEventListener("scroll", update);
+  });
+
+  // Hovering or pressing a scroll button scrolls by one item every 50 ms until the pointer leaves.
+  let autoScrollTimer: number | null = null;
+  function stopAutoScroll() {
+    if (autoScrollTimer !== null) window.clearInterval(autoScrollTimer);
+    autoScrollTimer = null;
+  }
+  function startAutoScroll(direction: 1 | -1) {
+    if (autoScrollTimer !== null) return;
+    autoScrollTimer = window.setInterval(() => {
+      const current = options.findIndex(isCurrent);
+      const item = itemEls[current >= 0 ? current : (enabledIndexes()[0] ?? -1)];
+      if (viewport && item) viewport.scrollTop += direction * item.offsetHeight;
+    }, 50);
+  }
+  $effect(() => {
+    if (!canScrollUp && !canScrollDown) stopAutoScroll();
+    return stopAutoScroll;
+  });
+
+  function scrollButtonMove(direction: 1 | -1) {
+    if (highlighted >= 0) void highlight(-1);
+    startAutoScroll(direction);
   }
 
   $effect(() => {
@@ -88,13 +138,7 @@
       close();
     };
     document.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("resize", position);
-    window.addEventListener("scroll", position, true);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("resize", position);
-      window.removeEventListener("scroll", position, true);
-    };
+    return () => document.removeEventListener("pointerdown", onPointerDown);
   });
 
   function enabledIndexes() {
@@ -109,17 +153,19 @@
 
   async function openMenu() {
     if (disabled || open) return;
-    position();
     open = true;
     const current = options.findIndex(isCurrent);
     await tick();
-    position();
     await highlight(current >= 0 ? current : (enabledIndexes()[0] ?? -1));
   }
 
   function close() {
     open = false;
     highlighted = -1;
+    positioned = false;
+    popperStyle = unplacedStyle;
+    canScrollUp = false;
+    canScrollDown = false;
     trigger?.focus();
   }
 
@@ -237,8 +283,8 @@
       aria-labelledby={label != null ? `${triggerId}-label` : aria["aria-labelledby"]}
       aria-invalid={showError || aria["aria-invalid"] || undefined}
       aria-describedby={describedBy}
-      data-radix-popper-side={open ? "bottom" : undefined}
-      data-radix-popper-align={open ? "start" : undefined}
+      data-radix-popper-side={open ? placedSide : undefined}
+      data-radix-popper-align={open ? placedAlign : undefined}
       onkeydown={onTriggerKeydown}
       onpointerdown={onTriggerPointerdown}
       onclick={onTriggerClick}
@@ -272,12 +318,12 @@
 {/if}
 
 {#if open}
-  <div use:portal data-radix-popper-content-wrapper="" dir="ltr" style={popperStyle}>
+  <div use:portal bind:this={popper} data-radix-popper-content-wrapper="" dir="ltr" style={popperStyle}>
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div
       bind:this={content}
-      data-side="bottom"
-      data-align="start"
+      data-side={placedSide}
+      data-align={placedAlign}
       role="listbox"
       id={contentId}
       data-state="open"
@@ -288,7 +334,7 @@
       onkeydown={onContentKeydown}
     >
       <!-- eslint-disable-next-line svelte/no-at-html-tags -- static style Radix injects to hide the viewport scrollbar -->
-      {@html "<style>[data-radix-select-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-select-viewport]::-webkit-scrollbar{display:none}</style>"}<div data-radix-select-viewport="" role="presentation" class="modexa-select-viewport" style="position: relative; flex: 1 1 0%; overflow: hidden auto;">
+      {@html "<style>[data-radix-select-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-select-viewport]::-webkit-scrollbar{display:none}</style>"}{#if canScrollUp}<div aria-hidden="true" class="modexa-select-scroll modexa-select-scroll-up" style="flex-shrink: 0;" onpointerdown={() => startAutoScroll(-1)} onpointermove={() => scrollButtonMove(-1)} onpointerleave={stopAutoScroll}><Icon name="chevron" size={16} /></div>{/if}<div bind:this={viewport} data-radix-select-viewport="" role="presentation" class="modexa-select-viewport" style="position: relative; flex: 1 1 0%; overflow: hidden auto;">
         {#each options as option, index (option.value)}
           {@const textId = `radix-${uid}-item-${index}`}
           {@const checked = (option.value || emptyOption) === value}
@@ -313,7 +359,7 @@
             <span id={textId}>{option.label}</span><span class="modexa-select-indicator">{#if option.value === "" && value === "" && !option.disabled}<Icon name="check" size={16} />{:else if checked}<span aria-hidden="true"><Icon name="check" size={16} /></span>{/if}</span>
           </div>
         {/each}
-      </div>
+      </div>{#if canScrollDown}<div aria-hidden="true" class="modexa-select-scroll" style="flex-shrink: 0;" onpointerdown={() => startAutoScroll(1)} onpointermove={() => scrollButtonMove(1)} onpointerleave={stopAutoScroll}><Icon name="chevron" size={16} /></div>{/if}
     </div>
   </div>
 {/if}

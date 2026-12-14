@@ -1,6 +1,6 @@
-import { mount } from 'svelte'
-import App from './App.svelte'
+import { theme } from "../shared/theme/theme.svelte";
+theme.applyStoredTheme();
+import "./index.css";
+import { bootstrap } from "./bootstrap";
 
-const app = mount(App, { target: document.getElementById('root')! })
-
-export default app
+export default bootstrap(document.getElementById("root")!);

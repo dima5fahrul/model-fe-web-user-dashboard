@@ -1,0 +1,35 @@
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from '@playwright/test'
+
+// Visual parity: every case opens the React prototype (5173) and this portal (5174) side by side
+// and compares screenshots and #root markup. See README.md.
+// PROTOTYPE_DIR is relative to the repo root (or absolute); webServer cwd would otherwise resolve against this folder.
+const repoRoot = fileURLToPath(new URL('../..', import.meta.url))
+const prototypeDir = resolve(repoRoot, process.env.PROTOTYPE_DIR ?? '../dashboard')
+
+export default defineConfig({
+  testDir: '.',
+  testMatch: '*.spec.ts',
+  outputDir: '../../test-results',
+  fullyParallel: true,
+  reporter: [['list']],
+  timeout: 60_000,
+  use: { browserName: 'chromium', deviceScaleFactor: 1 },
+  webServer: [
+    {
+      command: 'npm run dev -- --port 5173 --strictPort',
+      cwd: prototypeDir,
+      url: 'http://localhost:5173',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+    {
+      command: 'npm run dev',
+      cwd: repoRoot,
+      url: 'http://localhost:5174',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+  ],
+})

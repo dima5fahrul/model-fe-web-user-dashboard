@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { apiError } from './mockApi.ts'
 import type { Fixtures } from './mockApi.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
+import { lowBilling, memberBilling, ownerBilling } from './billingFixtures.ts'
 import { logsData, logsFilteredData, logsPage, performanceFull, providersFull, usageData, usageEmpty, usageFull, usageTabData, usageUnavailable } from './usageFixtures.ts'
 
 export type Side = 'prototype' | 'portal'
@@ -118,6 +119,35 @@ export const cases: VisualCase[] = [
     },
   },
   { name: 'usage-empty', path: '/me/usage', persona: 'member', ready: '.usage-analytics .user-note', overrides: usageData(usageEmpty) },
+  // Billing page: personal wallet (member) and company wallet (owner).
+  { name: 'billing-member', path: '/me/billing', persona: 'member', ready: '.billing .admin-table tbody tr', full: true, overrides: memberBilling },
+  { name: 'billing-owner', path: '/me/billing', persona: 'owner', ready: '.billing .admin-table tbody tr', full: true, overrides: ownerBilling },
+  {
+    name: 'billing-topup', path: '/me/billing', persona: 'member', ready: '.billing .admin-table tbody tr', overrides: memberBilling,
+    act: async (page) => {
+      await page.click('.billing-chip:has-text("100")')
+      await page.click('.billing-form button[type="submit"]')
+      await page.locator('.billing-done').waitFor()
+      await expect(page.locator('.billing-form button[type="submit"]')).toBeEnabled()
+    },
+  },
+  {
+    name: 'billing-other', path: '/me/billing', persona: 'member', ready: '.billing .admin-table tbody tr', overrides: memberBilling,
+    act: async (page) => {
+      await page.click('.billing-other .billing-chip')
+      await page.fill('.billing-form input[type="number"]', '75.5')
+      await expect(page.locator('.billing-summary-amount')).not.toHaveText('-')
+    },
+  },
+  { name: 'billing-low', path: '/me/billing', persona: 'member', ready: '.billing .admin-table tbody tr', overrides: lowBilling },
+  {
+    name: 'billing-tx-page2', path: '/me/billing', persona: 'member', ready: '.billing .admin-table tbody tr', overrides: memberBilling,
+    act: async (page) => {
+      await page.click('.billing .admin-modal-actions button:last-child')
+      await page.locator('.billing .admin-modal-actions span:has-text("2 /")').waitFor()
+      await page.locator('.billing .admin-table tbody tr td:has-text("REF-1020")').waitFor()
+    },
+  },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }

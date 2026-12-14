@@ -22,7 +22,7 @@ export const routes = {
     // Same page as /me/usage, opened on the Logs tab (usageTab() reads the path).
     "/me/logs": () => import("../features/usage/ui/UsagePage.svelte"),
     "/me/models": page,
-    "/me/billing": page,
+    "/me/billing": () => import("../features/billing/ui/BillingPage.svelte"),
     "/me/keys": page,
     "/me/guides": page,
     "/me/smart-routing": page,

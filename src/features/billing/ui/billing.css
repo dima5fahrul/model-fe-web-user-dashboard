@@ -1,0 +1,35 @@
+.billing { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+/* The same three-up cards as the dashboard. */
+.billing .billing-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+.billing-stats .overview-kpi-card { min-width: 0; min-height: 0; }
+.billing-stats .overview-kpi-value { overflow-wrap: anywhere; }
+.billing-panel { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.billing-panel > header { display: flex; flex-direction: column; gap: 3px; padding-bottom: var(--space-3); border-bottom: 1px solid var(--border-subtle); }
+.billing-panel h2 { margin: 0; color: var(--text-heading); font-size: 1rem; }
+.billing-panel > header p { margin: 0; color: var(--text-muted); font-size: 0.8rem; line-height: 1.55; }
+/* The form sits inside a card, so it must not draw a card of its own (.admin-form does by default). */
+.billing-panel .admin-form.billing-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); align-items: stretch; gap: var(--space-5); margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.billing-amounts { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.billing-group { display: flex; flex-direction: column; gap: var(--space-2); }
+.billing-group-label { color: var(--text-muted); font-size: 0.75rem; font-weight: 650; }
+/* Four equal columns, so every row of amounts lines up. */
+.billing-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.billing-other { grid-template-columns: minmax(0, 1fr); }
+.billing-chip { min-height: 40px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text-heading); font-family: var(--sans); font-size: 0.82rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color 120ms ease, background-color 120ms ease; }
+.billing-chip:hover { background: var(--bg-surface-hover); }
+.billing-chip[aria-pressed="true"] { border-color: var(--accent-ink); background: var(--accent-bg); color: var(--accent-ink); }
+.billing-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.billing-other .billing-chip { border-style: dashed; }
+.billing-summary { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: var(--space-4); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.billing-summary dl { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
+.billing-summary dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--space-3); }
+.billing-summary dt { color: var(--text-muted); font-size: 0.78rem; }
+.billing-summary dd { margin: 0; color: var(--text-heading); font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.billing-summary dd.billing-summary-amount { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+.billing-summary-after { padding-top: var(--space-2); border-top: 1px solid var(--border-subtle); }
+.billing-summary .admin-button { width: 100%; min-height: 42px; margin-top: auto; }
+.billing-summary .admin-error { margin: 0; }
+.billing-done { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--text-muted); font-size: 0.78rem; line-height: 1.5; }
+@media (max-width: 900px) { .billing-panel .admin-form.billing-form { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .billing .billing-stats { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .billing-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } .billing-other { grid-template-columns: minmax(0, 1fr); } }

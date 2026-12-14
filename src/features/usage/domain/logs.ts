@@ -12,18 +12,9 @@ export function logsPath(range: DateRange | null, f: LogFilters, page: number, p
   return `${LOGS_PATH}?${p}`;
 }
 
-// Any filter change starts again from the first page (the prototype's sig/lastSig): a picked page counts
-// only until the signature changes, and going back to an earlier signature does not bring it back.
+// Any filter change starts again from the first page (see pageResetter in shared/domain/pagination).
 export const logsSignature = (range: DateRange | null, f: LogFilters): string => `${range?.from}|${range?.to}|${f.model}|${f.tier}|${f.status}|${f.key}|${f.q}`;
-export interface PagePick { page: number }
-export function pageResetter(): (sig: string, picked: PagePick) => number {
-  let lastSig: string | null = null;
-  let stale: PagePick | null = null;
-  return (sig, picked) => {
-    if (sig !== lastSig) { lastSig = sig; stale = picked; }
-    return picked === stale ? 1 : picked.page;
-  };
-}
+export { pageResetter, type PagePick } from "../../../shared/domain/pagination";
 
 // Durations: "-" when unknown, milliseconds under a second, seconds above.
 export const msFmt = (v: number | null | undefined, dec: (n: number) => string): string => (v == null ? "-" : v < 1000 ? `${Math.round(v)} ms` : `${dec(v / 1000)} s`);

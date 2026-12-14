@@ -23,10 +23,10 @@ async function start(url: string, token: string) {
   const { bootstrap } = await import("../../../app/bootstrap");
   const { unmount } = await import("svelte");
   const app = bootstrap(document.getElementById("root")!);
-  // Profile loaded (the chip's initial is "?" before) and the lazy page rendered.
+  // Profile loaded (the chip's initial is "?" before) and the lazy page rendered (placeholder or a ported page).
   await vi.waitFor(() => {
     expect(document.querySelector(".app-user-chip b")?.textContent).toMatch(/^[^?]$/);
-    expect(document.querySelector("[data-placeholder]")).not.toBeNull();
+    expect(document.querySelector("[data-placeholder], .admin-page")).not.toBeNull();
   });
   return () => unmount(app);
 }

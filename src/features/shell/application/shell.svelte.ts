@@ -9,7 +9,7 @@ import type { MeConfig, MeProfile } from "../../../shared/domain/me";
 import { PROFILE_PATH } from "../../../shared/data/profile";
 import { createProfile } from "../../../shared/application/profile.svelte";
 
-const CONFIG_PATH = "/api/v1/me/config";
+import { CONFIG_PATH } from "../../../shared/data/apiPaths";
 const COLLAPSED_KEY = "ai_gateway_sidebar_collapsed";
 
 // Call during component init (the resources live as long as the component).

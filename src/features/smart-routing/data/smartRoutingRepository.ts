@@ -1,7 +1,7 @@
 // API of the Smart Routing page; reads go through createApiResource (shared/application).
 import { apiPatch, apiPost } from "../../../shared/data/apiClient";
 import type { DateRange } from "../../../shared/domain/dateRange";
-import { KEYS_PATH } from "../../keys";
+import { KEYS_PATH } from "../../../shared/data/apiPaths";
 
 export const SMART_PATH = "/api/v1/me/smart-routing";
 export const statsPath = (r: DateRange): string => `${SMART_PATH}/stats?from=${r.from}&to=${r.to}`;

@@ -18,7 +18,7 @@ export const routes = {
     hooks: { beforeLoad: requireAuth },
     "/": { hooks: { beforeLoad: redirectToMe }, "/": Placeholder },
     "/me": page,
-    "/me/usage": page,
+    "/me/usage": () => import("../features/usage/ui/UsagePage.svelte"),
     "/me/logs": page,
     "/me/models": page,
     "/me/billing": page,

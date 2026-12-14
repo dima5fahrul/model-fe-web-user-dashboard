@@ -2,6 +2,9 @@ import type { Page } from '@playwright/test'
 import { apiError } from './mockApi.ts'
 import type { Fixtures } from './mockApi.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
+import { usageData, usageEmpty, usageFull, usageUnavailable } from './usageFixtures.ts'
+
+export type Side = 'prototype' | 'portal'
 
 export interface VisualCase {
   name: string
@@ -9,8 +12,8 @@ export interface VisualCase {
   persona: Persona
   /** Selector that appears once the page has its data on screen. */
   ready: string
-  /** Runs on both pages after `ready` (open a dialog, type, hover...). */
-  act?: (page: Page) => Promise<void>
+  /** Runs on both pages after `ready` (open a dialog, type, hover...); `side` says which app the page is. */
+  act?: (page: Page, side: Side) => Promise<void>
   /** true: widths {1440, 390} x themes x languages. Otherwise 1440 / light / id. */
   full?: boolean
   /** Extra or replacing fixtures for this case, keyed "METHOD /api/v1/path". */
@@ -64,7 +67,7 @@ export const cases: VisualCase[] = [
   {
     name: 'shell-admin-nolink', path: '/me', persona: 'admin', ready: shellReady('Ayu Admin'), mask: SHELL_MASK, overrides: SHELL_PAGE_DATA,
     // The prototype always links back for a platform admin; the portal hides it without VITE_ADMIN_PANEL_URL.
-    act: async (page) => { await page.locator('.app-collapse-toggle').evaluateAll((els) => els.forEach((el) => el.remove())) },
+    act: async (page, side) => { if (side === 'prototype') await page.locator('.app-collapse-toggle').evaluateAll((els) => els.forEach((el) => el.remove())) },
   },
   {
     name: 'shell-collapsed', path: '/me', persona: 'member', ready: shellReady('Mina Member'), mask: SHELL_MASK, overrides: SHELL_PAGE_DATA,
@@ -81,6 +84,10 @@ export const cases: VisualCase[] = [
       await page.locator('.app-sidebar-close:focus').waitFor()
     },
   },
+  // Usage page (Usage tab). No mask: the whole page is compared.
+  { name: 'usage', path: '/me/usage', persona: 'member', ready: '.usage-grid-2 .usage-donut-ring', full: true, overrides: usageData(usageFull) },
+  { name: 'usage-unavailable', path: '/me/usage', persona: 'member', ready: '.usage-note', overrides: usageData(usageUnavailable) },
+  { name: 'usage-empty', path: '/me/usage', persona: 'member', ready: '.usage-analytics .user-note', overrides: usageData(usageEmpty) },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }

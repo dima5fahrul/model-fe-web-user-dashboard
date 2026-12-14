@@ -13,6 +13,12 @@ describe("filterLibrary", () => {
   it("keeps everything for an empty needle", () => {
     expect(filterLibrary(items, "  ")).toEqual(items);
   });
+  it("ignores case in name, description and tags, whatever the needle's case", () => {
+    const mixed = [{ name: "SQL Helper", description: "Writes PostgreSQL Queries", tags: ["DataOps"] }, ...items];
+    for (const needle of ["sql helper", "SQL HELPER", "postgresql", "POSTGRESQL", "dataops", "DATAOPS"]) {
+      expect(filterLibrary(mixed, needle).map((i) => i.name)).toEqual(["SQL Helper"]);
+    }
+  });
   it("matches name and description", () => {
     expect(filterLibrary(items, "diff").map((i) => i.name)).toEqual(["Code review"]);
   });

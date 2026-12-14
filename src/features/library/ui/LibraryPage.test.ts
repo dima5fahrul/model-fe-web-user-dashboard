@@ -1,4 +1,4 @@
-import { cleanup, render } from "@testing-library/svelte";
+import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { queryClient } from "../../../shared/application/queryClient";
 import { locale } from "../../../shared/i18n/locale.svelte";
@@ -41,4 +41,52 @@ describe("library list load error", () => {
       expect(text).not.toBe(locale.t("common.error.generic"));
     });
   }
+});
+
+const ok = (data: unknown) => Promise.resolve(new Response(JSON.stringify({ data, error: null }), { status: 200, headers: { "Content-Type": "application/json" } }));
+const entry = (id: string, name: string) => ({ id, name, description: "", tags: [], scope: "platform", version_number: 1, content: `${name} body`, updated_at: "2026-12-01T00:00:00Z" });
+
+describe("switching between prompts and skills", () => {
+  it("starts over like the prototype's two pages: search, detail and error are cleared", async () => {
+    vi.stubGlobal("fetch", vi.fn((path: string) => {
+      if (path === "/api/v1/me/prompts") return ok([entry("p1", "Review")]);
+      if (path === "/api/v1/me/prompts/p1") return ok(entry("p1", "Review"));
+      if (path === "/api/v1/me/skills") return ok([entry("s1", "Search")]);
+      return apiFailure();
+    }));
+    // jsdom has no modal dialogs.
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) { this.setAttribute("open", ""); };
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) { this.removeAttribute("open"); };
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("denied")) } });
+    const { container, rerender } = render(LibraryPage, { route: { pathname: "/me/prompts" } as never });
+    const search = () => container.querySelector<HTMLInputElement>(".library-toolbar input")!;
+    await vi.waitFor(() => expect(container.querySelector(".library-card")).not.toBeNull());
+    await fireEvent.input(search(), { target: { value: "rev" } });
+    await fireEvent.click(container.querySelector(".library-card")!);
+    await vi.waitFor(() => expect(document.querySelector("dialog")?.open).toBe(true));
+    await fireEvent.click(document.querySelector<HTMLButtonElement>(".library-detail-actions .admin-button")!);
+    await vi.waitFor(() => expect(container.querySelector(".admin-error")).not.toBeNull());
+
+    for (const pathname of ["/me/skills", "/me/prompts"]) {
+      await rerender({ route: { pathname } as never });
+      await vi.waitFor(() => expect(container.querySelector(".library-card strong")?.textContent).toBe(pathname.endsWith("skills") ? "Search" : "Review"));
+      expect(search().value).toBe("");
+      expect(document.querySelector("dialog")?.open).toBe(false);
+      expect(container.querySelector(".admin-error")).toBeNull();
+    }
+  });
+});
+
+describe("a failed refetch", () => {
+  it("empties the list and shows the error, like the prototype", async () => {
+    let fail = false;
+    vi.stubGlobal("fetch", vi.fn(() => (fail ? apiFailure() : ok([entry("p1", "Review")]))));
+    const { container } = render(LibraryPage, { route });
+    await vi.waitFor(() => expect(container.querySelector(".library-card")).not.toBeNull());
+    fail = true;
+    await queryClient.refetchQueries();
+    await vi.waitFor(() => expect(container.querySelector(".admin-error")?.textContent).toBe(locale.feedback("SERVICE_UNAVAILABLE")));
+    expect(container.querySelector(".library-card")).toBeNull();
+    expect(container.querySelector(".user-note")).toBeNull();
+  });
 });

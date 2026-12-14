@@ -126,3 +126,30 @@ test("a profile reload (Task 19) refreshes the chip", async () => {
   await vi.waitFor(() => expect($(".app-user-chip b")?.textContent).toBe("N"));
   stop();
 });
+
+test("log out clears the token in both storages and goes to the login page", async () => {
+  const goTo = vi.fn();
+  vi.doMock("../../../shared/data/browser", () => ({ goTo, reloadPage: vi.fn() }));
+  serve({ "/api/v1/me/profile": profile(), "/api/v1/me/config": config(false) });
+  sessionStorage.setItem("ai_gateway_token", MEMBER_TOKEN);
+  const stop = await start("/me", MEMBER_TOKEN);
+  $(".app-logout-button")!.click();
+  expect(localStorage.getItem("ai_gateway_token")).toBeNull();
+  expect(sessionStorage.getItem("ai_gateway_token")).toBeNull();
+  expect(goTo).toHaveBeenCalledWith("/login");
+  stop();
+  vi.doUnmock("../../../shared/data/browser");
+});
+
+test("a token change in another tab reloads the page", async () => {
+  const reloadPage = vi.fn();
+  vi.doMock("../../../shared/data/browser", () => ({ goTo: vi.fn(), reloadPage }));
+  serve({ "/api/v1/me/profile": profile(), "/api/v1/me/config": config(false) });
+  const stop = await start("/me", MEMBER_TOKEN);
+  window.dispatchEvent(new StorageEvent("storage", { key: "ai_gateway_lang", oldValue: "en", newValue: "id" }));
+  expect(reloadPage).not.toHaveBeenCalled();
+  window.dispatchEvent(new StorageEvent("storage", { key: "ai_gateway_token", oldValue: MEMBER_TOKEN, newValue: null }));
+  expect(reloadPage).toHaveBeenCalledTimes(1);
+  stop();
+  vi.doUnmock("../../../shared/data/browser");
+});

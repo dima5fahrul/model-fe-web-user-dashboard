@@ -3,6 +3,7 @@
 import { createApiResource, type ApiResource } from "../../../shared/application/resource.svelte";
 import { queryClient } from "../../../shared/application/queryClient";
 import { session } from "../../../shared/application/session.svelte";
+import { goTo, reloadPage } from "../../../shared/data/browser";
 import { readStorage, writeStorage } from "../../../shared/data/storage";
 import type { MeConfig, MeProfile } from "../../../shared/domain/me";
 
@@ -38,10 +39,10 @@ export function saveCollapsed(collapsed: boolean): void {
 
 export function signOut(): void {
   session.signOut();
-  window.location.href = `${import.meta.env.BASE_URL}login`;
+  goTo(`${import.meta.env.BASE_URL}login`);
 }
 
 // Another tab signed in or out: reload so no other account's data stays on screen.
 export function reloadWhenSessionChangesElsewhere(): () => void {
-  return session.watchElsewhere(() => window.location.reload());
+  return session.watchElsewhere(reloadPage);
 }

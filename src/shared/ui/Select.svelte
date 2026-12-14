@@ -148,7 +148,9 @@
   async function highlight(index: number) {
     highlighted = index;
     await tick();
-    (index >= 0 ? itemEls[index] : content)?.focus({ preventScroll: false });
+    const target = index >= 0 ? itemEls[index] : content;
+    target?.focus({ preventScroll: true });
+    if (index >= 0) target?.scrollIntoView?.({ block: "nearest" });
   }
 
   async function openMenu() {
@@ -162,11 +164,12 @@
   function close() {
     open = false;
     highlighted = -1;
+    triggerPointerDownPos = null;
     positioned = false;
     popperStyle = unplacedStyle;
     canScrollUp = false;
     canScrollDown = false;
-    trigger?.focus();
+    trigger?.focus({ preventScroll: true });
   }
 
   function pick(option: SelectOption) {
@@ -237,8 +240,49 @@
   function onTriggerPointerdown(event: PointerEvent) {
     if (event.button !== 0 || event.ctrlKey || event.pointerType !== "mouse") return;
     event.preventDefault();
-    trigger?.focus();
+    trigger?.focus({ preventScroll: true });
+    triggerPointerDownPos = { x: Math.round(event.pageX), y: Math.round(event.pageY) };
     void openMenu();
+  }
+
+  // Like Radix: after a mouse press opens the menu, releasing within 10px of that press does not
+  // pick the item under the pointer; releasing farther away outside the popup closes it.
+  let triggerPointerDownPos = $state<{ x: number; y: number } | null>(null);
+  $effect(() => {
+    if (!content || !triggerPointerDownPos) return;
+    const start = triggerPointerDownPos;
+    const popup = content;
+    let delta = { x: 0, y: 0 };
+    const onMove = (event: PointerEvent) => {
+      delta = { x: Math.abs(Math.round(event.pageX) - start.x), y: Math.abs(Math.round(event.pageY) - start.y) };
+    };
+    const onUp = (event: PointerEvent) => {
+      if (delta.x <= 10 && delta.y <= 10) event.preventDefault();
+      else if (!event.composedPath().includes(popup)) close();
+      document.removeEventListener("pointermove", onMove);
+      triggerPointerDownPos = null;
+    };
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", onUp, { capture: true, once: true });
+    return () => {
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp, { capture: true });
+    };
+  });
+
+  // Mouse picks on pointerup (so press, drag and release works); touch and pen pick on click.
+  let itemPointerType = "";
+  function onItemPointerMove(event: PointerEvent, option: SelectOption, index: number) {
+    itemPointerType = event.pointerType;
+    if (option.disabled) { if (highlighted >= 0) void highlight(-1); }
+    else if (event.pointerType === "mouse" && highlighted !== index) void highlight(index);
+  }
+  function onItemPointerUp(event: PointerEvent, option: SelectOption) {
+    if (event.defaultPrevented || option.disabled) return;
+    if (itemPointerType === "mouse") pick(option);
+  }
+  function onItemClick(option: SelectOption) {
+    if (!option.disabled && itemPointerType !== "mouse") pick(option);
   }
 
   function onTriggerClick(event: MouseEvent) {
@@ -253,7 +297,7 @@
     event.target.setCustomValidity(locale.ui("Required field."));
     invalid = true;
     const firstInvalid = event.target.form?.querySelector(":invalid");
-    if (!firstInvalid || firstInvalid === event.target) trigger?.focus();
+    if (!firstInvalid || firstInvalid === event.target) trigger?.focus({ preventScroll: true });
   }
 
   function portal(node: HTMLElement) {
@@ -352,9 +396,11 @@
             data-current={isCurrent(option) ? "" : undefined}
             data-radix-collection-item=""
             data-highlighted={highlighted === index ? "" : undefined}
-            onpointermove={() => { if (!option.disabled && highlighted !== index) void highlight(index); }}
+            onpointerdown={(event) => { itemPointerType = event.pointerType; }}
+            onpointermove={(event) => onItemPointerMove(event, option, index)}
             onpointerleave={() => { if (highlighted === index) void highlight(-1); }}
-            onclick={() => pick(option)}
+            onpointerup={(event) => onItemPointerUp(event, option)}
+            onclick={() => onItemClick(option)}
           >
             <span id={textId}>{option.label}</span><span class="modexa-select-indicator">{#if option.value === "" && value === "" && !option.disabled}<Icon name="check" size={16} />{:else if checked}<span aria-hidden="true"><Icon name="check" size={16} /></span>{/if}</span>
           </div>

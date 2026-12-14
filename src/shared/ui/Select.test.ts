@@ -134,3 +134,71 @@ describe("Select popup extras", () => {
     }
   });
 });
+
+describe("Select pointer selection", () => {
+  const option = (name: string) => screen.getByRole("option", { name });
+  const mouse = (x: number, y: number) => ({ pointerType: "mouse", button: 0, clientX: x, clientY: y });
+  // jsdom leaves pageX/pageY at 0, so give the events real page coordinates.
+  const page = (event: Event) => {
+    const init = event as PointerEvent;
+    Object.defineProperty(event, "pageX", { value: init.clientX });
+    Object.defineProperty(event, "pageY", { value: init.clientY });
+    return event;
+  };
+  const pointer = async (type: string, el: Element, init: PointerEventInit) => {
+    el.dispatchEvent(page(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, ...init })));
+    await tick();
+  };
+
+  it("press on trigger, drag and release on an item selects it", async () => {
+    const onValueChange = vi.fn();
+    render(SelectProbe, { onValueChange });
+    await pointer("pointerdown", screen.getByRole("combobox"), mouse(10, 10));
+    await tick();
+    await pointer("pointermove", option("Gamma"), mouse(10, 80));
+    await pointer("pointerup", option("Gamma"), mouse(10, 80));
+    await tick();
+    expect(onValueChange).toHaveBeenCalledWith("c");
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("a release within 10px of the opening press does not select", async () => {
+    const onValueChange = vi.fn();
+    render(SelectProbe, { onValueChange });
+    await pointer("pointerdown", screen.getByRole("combobox"), mouse(10, 10));
+    await tick();
+    await pointer("pointermove", option("Alpha"), mouse(15, 18));
+    await pointer("pointerup", option("Alpha"), mouse(15, 18));
+    await tick();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    // A later, separate mouse click on an item picks it.
+    await pointer("pointerdown", option("Alpha"), mouse(15, 40));
+    await pointer("pointerup", option("Alpha"), mouse(15, 40));
+    await tick();
+    expect(onValueChange).toHaveBeenCalledWith("a");
+  });
+
+  it("touch and pen pick on click, not on pointerup", async () => {
+    const onValueChange = vi.fn();
+    render(SelectProbe, { onValueChange });
+    await fireEvent.click(screen.getByRole("combobox"));
+    await tick();
+    await fireEvent.pointerDown(option("Alpha"), { pointerType: "touch" });
+    await fireEvent.pointerUp(option("Alpha"), { pointerType: "touch" });
+    expect(onValueChange).not.toHaveBeenCalled();
+    await fireEvent.click(option("Alpha"));
+    await tick();
+    expect(onValueChange).toHaveBeenCalledWith("a");
+  });
+
+  it("hovering a disabled item clears the highlight", async () => {
+    render(SelectProbe, { initial: "a" });
+    await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+    await tick();
+    expect(highlighted()).toBe("Alpha");
+    await fireEvent.pointerMove(option("Beta"), { pointerType: "mouse" });
+    await tick();
+    expect(highlighted()).toBeUndefined();
+  });
+});

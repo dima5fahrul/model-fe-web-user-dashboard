@@ -1,0 +1,43 @@
+.msel { position: relative; display: block; width: 100%; min-width: 0; }
+.msel-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  width: 100%; min-height: var(--control-height); padding: 8px var(--space-4);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text-heading); background: var(--bg-surface);
+  font-size: 0.8rem; font-weight: 450; text-align: left; cursor: pointer;
+}
+.msel-trigger:focus-visible, .msel-trigger[aria-expanded="true"] {
+  outline: none; border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 16%, transparent);
+}
+.msel-trigger[aria-invalid="true"] { border-color: var(--danger); }
+.msel-placeholder { color: var(--text-muted); }
+.msel-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.msel-chip {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+  padding: 1px 8px; border-radius: 999px; font-size: 0.72rem;
+  background: var(--bg-surface-hover); border: 1px solid var(--border-subtle);
+}
+.msel-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msel-panel {
+  position: absolute; z-index: 100; left: 0; right: 0; top: calc(100% + 4px);
+  padding: 6px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--bg-elevated); box-shadow: var(--shadow-float);
+}
+.msel-panel input[type="search"] { width: 100%; margin-bottom: 6px; }
+.msel-list { max-height: 240px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.msel-option {
+  display: flex; align-items: center; gap: var(--space-3); padding: 6px 8px;
+  border-radius: 6px; font-size: 0.8rem; font-weight: 450; cursor: pointer; color: var(--text-heading);
+}
+.msel-option:hover, .msel-option[data-active="true"] { background: var(--bg-surface-hover); }
+.msel-option input { width: auto !important; min-height: 0 !important; margin: 0; }
+.msel-sub { color: var(--text-muted); font-size: 0.72rem; }
+.msel-empty { padding: 8px; color: var(--text-muted); font-size: 0.8rem; }
+
+/* Single-select rows reuse the Select look. */
+.msel-item { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+.msel-item[data-current] { font-weight: 620; }
+.msel-item:hover, .msel-item:focus-visible { color: var(--accent-ink); background: var(--bg-tint); outline: none; }
+.msel-trigger[aria-expanded="true"] .msel-chevron { transform: rotate(180deg); }
+.msel-chevron { display: flex; flex: 0 0 16px; color: var(--text-muted); }

@@ -8,6 +8,8 @@
   import { locale } from "../i18n/locale.svelte";
   import Icon from "./Icon.svelte";
   import { getPortalContainer } from "./portal";
+  import { hideOthers } from "./hideOthers";
+  import IdSource from "./IdSource.svelte";
   import { lockScroll } from "./scrollLock";
   import { placePopper, unplacedStyle } from "./selectPopper";
   import "./Select.css";
@@ -33,7 +35,9 @@
   const triggerId = $derived(id ?? uid);
   const errorId = $derived(`${triggerId}-error`);
   const emptyOption = `${uid}-empty`;
-  const contentId = `radix-${uid}-content`;
+  // Filled by IdSource (first in the markup) so the id comes right after the trigger's.
+  let contentUid = $state("");
+  const contentId = $derived(`radix-${contentUid}`);
 
   let wrapper = $state<HTMLSpanElement | null>(null);
   let trigger = $state<HTMLButtonElement | null>(null);
@@ -91,6 +95,24 @@
   $effect(() => {
     if (!open) return;
     return lockScroll(() => content);
+  });
+
+  // Everything outside the popup is hidden from assistive tech while open (Radix hideOthers).
+  $effect(() => {
+    if (!open || !content) return;
+    return hideOthers(content);
+  });
+
+  // Like Radix, a window blur or resize closes the popup.
+  $effect(() => {
+    if (!open) return;
+    const onWindowChange = () => close();
+    window.addEventListener("blur", onWindowChange);
+    window.addEventListener("resize", onWindowChange);
+    return () => {
+      window.removeEventListener("blur", onWindowChange);
+      window.removeEventListener("resize", onWindowChange);
+    };
   });
 
   // Scroll buttons exist only while the viewport can scroll that way (Radix checks after positioning).
@@ -305,6 +327,8 @@
     return { destroy: () => node.remove() };
   }
 </script>
+
+<IdSource bind:id={contentUid} />
 
 {#snippet control()}
   <span class="modexa-select" bind:this={wrapper} oninvalidcapture={onInvalid}>

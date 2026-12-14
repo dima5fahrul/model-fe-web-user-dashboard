@@ -201,4 +201,19 @@ describe("Select pointer selection", () => {
     await tick();
     expect(highlighted()).toBeUndefined();
   });
+
+  it("hides the rest of the page while open and closes on a window resize, like Radix", async () => {
+    const { container } = render(SelectProbe);
+    const trigger = screen.getByRole("combobox");
+    await fireEvent.keyDown(trigger, { key: "Enter" });
+    await tick();
+    expect(screen.getByRole("listbox").id).toMatch(/^radix-/);
+    expect(container.getAttribute("aria-hidden")).toBe("true");
+    expect(container.getAttribute("data-aria-hidden")).toBe("true");
+    window.dispatchEvent(new Event("resize"));
+    await tick();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(container.hasAttribute("aria-hidden")).toBe(false);
+    expect(container.hasAttribute("data-aria-hidden")).toBe(false);
+  });
 });

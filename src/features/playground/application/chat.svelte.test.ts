@@ -1,7 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { markCacheStale } from "../../../shared/application/queryClient";
 import { ApiError } from "../../../shared/data/apiClient";
 import { createProfile as sharedProfile } from "../../../shared/application/profile.svelte";
 import { createChat, createProfile } from "./chat.svelte";
+
+vi.mock("../../../shared/application/queryClient", async (orig) => ({
+  ...(await orig<typeof import("../../../shared/application/queryClient")>()),
+  markCacheStale: vi.fn(),
+}));
 
 describe("createChat", () => {
   it("streams the reply into the last turn with the routed model", async () => {
@@ -29,5 +35,13 @@ describe("createChat", () => {
 
   it("reads the avatar's profile through the shared profile loader", () => {
     expect(createProfile).toBe(sharedProfile);
+  });
+
+  it("marks cached reads stale after a reply (it spent balance), and after a failed one", async () => {
+    vi.mocked(markCacheStale).mockClear();
+    await createChat(async (_b, onDelta) => { onDelta("ok"); }).send("m", "hi");
+    expect(markCacheStale).toHaveBeenCalledTimes(1);
+    await createChat(async () => { throw new ApiError("X", "x", 500); }).send("m", "hi");
+    expect(markCacheStale).toHaveBeenCalledTimes(2);
   });
 });

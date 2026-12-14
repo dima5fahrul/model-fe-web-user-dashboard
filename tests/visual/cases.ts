@@ -9,6 +9,7 @@ import { profileSaved, renamedProfile } from './profileFixtures.ts'
 import { playgroundData, playgroundReply, REPLY } from './playgroundFixtures.ts'
 import { keysCreated, keysData, keysEmptyBalance } from './keysFixtures.ts'
 import { smartCreated, smartDisabled, smartFull, smartStatsDown } from './smartFixtures.ts'
+import { companyData } from './companyFixtures.ts'
 import { lowBilling, memberBilling, ownerBilling } from './billingFixtures.ts'
 import { logsData, logsFilteredData, logsPage, performanceFull, providersFull, usageData, usageEmpty, usageFull, usageTabData, usageUnavailable } from './usageFixtures.ts'
 
@@ -349,6 +350,40 @@ export const cases: VisualCase[] = [
     },
   },
   { name: 'keys-empty-balance', path: '/me/keys', persona: 'member', ready: '.user-balance-banner ~ .user-list .user-list-row', overrides: keysEmptyBalance },
+  // Company Management: the structure chart (list on phones), the add-unit dialog, the company keys,
+  // their create and edit-limits dialogs, and an owner opening /me/keys landing on the company keys.
+  { name: 'company', path: '/me/company', persona: 'owner', ready: '.org-board :is(.chart-card, .org-rows li)', full: true, overrides: companyData },
+  {
+    name: 'company-hierarchy-add', path: '/me/company', persona: 'owner', ready: '.org-board .chart-card', overrides: companyData,
+    act: async (page) => {
+      await page.click('.org-sub-head .org-add')
+      await page.locator('dialog[open] input[maxlength="80"]').waitFor()
+    },
+  },
+  { name: 'company-keys', path: '/me/company?tab=keys', persona: 'owner', ready: '.org-keys .user-list-row', full: true, overrides: companyData },
+  {
+    name: 'company-keys-create', path: '/me/company?tab=keys', persona: 'owner', ready: '.org-keys .user-list-row', overrides: companyData,
+    act: async (page) => {
+      await page.click('.org-section-head .admin-button')
+      await page.locator('dialog[open] .limit-master .admin-switch').click()
+      await page.locator('dialog[open] .limit-row').nth(4).locator('.admin-switch').click()
+      await page.locator('dialog[open] .model-pick-row').first().waitFor()
+    },
+  },
+  {
+    name: 'company-keys-edit-limits', path: '/me/company?tab=keys', persona: 'owner', ready: '.org-keys .user-list-row', overrides: companyData,
+    act: async (page) => {
+      await page.locator('.org-keys .user-list-row').first().locator('.admin-button-secondary').first().click()
+      await page.locator('dialog[open] .model-pick-row.is-on').waitFor()
+    },
+  },
+  {
+    name: 'company-keys-redirect', path: '/me/keys', persona: 'owner', ready: '.org-keys .user-list-row', overrides: companyData,
+    act: async (page) => {
+      await expect(page).toHaveURL(/\/me\/company\?tab=keys$/)
+      await expect(page.locator('.org-tabs-row button[aria-pressed="true"]')).toHaveText(/API/)
+    },
+  },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }

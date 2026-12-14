@@ -28,7 +28,7 @@ export const routes = {
     "/me/smart-routing": () => import("../features/smart-routing/ui/SmartRoutingPage.svelte"),
     "/me/chat": () => import("../features/playground/ui/PlaygroundPage.svelte"),
     "/me/profile": () => import("../features/profile/ui/ProfilePage.svelte"),
-    "/me/company": page,
+    "/me/company": () => import("../features/company/ui/CompanyPage.svelte"),
     "/me/prompts": page,
     "/me/skills": page,
     // Unknown paths sit inside the guarded group so a visitor without a token lands on /login.

@@ -17,9 +17,8 @@ function serve(data: Record<string, unknown>): void {
   });
 }
 
-// The page each test waits for under the shell: /me is the dashboard, unported pages show the placeholder.
+// The page each test waits for under the shell: /me is the dashboard.
 const DASHBOARD = ".admin-page.dash-page";
-const PLACEHOLDER = "[data-placeholder]";
 
 async function start(url: string, token: string, ready: string) {
   localStorage.setItem("ai_gateway_token", token);
@@ -75,12 +74,28 @@ test("member: menu, active link, breadcrumb, profile chip, no admin link", async
 
 test("owner without smart routing: Company Management, no API keys, no Smart Routing", async () => {
   serve({ "/api/v1/me/profile": profile({ organization: { id: "o", name: "Acme", status: "active" } }), "/api/v1/me/config": config(false) });
-  const stop = await start("/me/company", MEMBER_TOKEN, PLACEHOLDER);
+  const stop = await start("/me/company", MEMBER_TOKEN, ".admin-page .org-tabs-row");
   await vi.waitFor(() => expect(navPaths()).toContain("/me/company"));
   expect(navPaths()).not.toContain("/me/keys");
   expect(navPaths()).not.toContain("/me/smart-routing");
   expect($(".app-user-chip small")?.textContent).toBe("Company owner");
   expect($('.app-nav [aria-current="page"]')?.getAttribute("href")).toBe("/me/company");
+  stop();
+});
+
+test("owner opening /me/keys lands on the company keys tab", async () => {
+  const organization = { id: "o", name: "Acme", address: "Jl. A", pic_name: "Oscar", pic_phone: "1", balance_usd: 5, status: "active", created_at: "2026-01-01T00:00:00Z", active_keys: 1, spent_usd: 0, owner_email: "o@acme.test" };
+  serve({
+    "/api/v1/me/profile": profile({ organization: { id: "o", name: "Acme", status: "active" } }), "/api/v1/me/config": config(false),
+    "/api/v1/org/o": { organization, demo_topup: false, min_topup_usd: 10, max_topup_usd: 100 },
+    "/api/v1/org/o/units": [],
+    "/api/v1/org/o/keys": [{ id: "k1", name: "Server", key_prefix: "mdx_k1", status: "active", created_at: "2026-11-01T00:00:00Z", last_used_at: null, expires_at: null, quota_usd: null, quota_spent_usd: 0 }],
+  });
+  const stop = await start("/me/keys", MEMBER_TOKEN, ".org-keys .user-list-row");
+  expect(location.pathname + location.search).toBe("/me/company?tab=keys");
+  expect($('.org-tabs-row button[aria-pressed="true"]')?.textContent).toBe("API keys");
+  expect($(".org-keys .user-list-row strong")?.textContent).toBe("Server");
+  expect($(".org-keys .user-muted")?.textContent).toBe("No unit");
   stop();
 });
 

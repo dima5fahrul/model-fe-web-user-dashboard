@@ -1,0 +1,12 @@
+<script lang="ts">
+  // Lazy stand-in for the /me pages. It must be its own module: when a lazily imported module is
+  // also imported statically, the bundler rewrites `() => import(...)` into `Promise.resolve()`, and
+  // sv-router (which detects lazy routes by the `() => import(` source text) then renders it as a
+  // plain component, which shows nothing.
+  import type { RouteSnapshot } from "sv-router";
+  import Placeholder from "./Placeholder.svelte";
+
+  let { route }: { route: RouteSnapshot } = $props();
+</script>
+
+<Placeholder {route} />

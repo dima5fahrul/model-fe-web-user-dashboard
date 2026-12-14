@@ -5,7 +5,7 @@ import ShellPlaceholder from "./ShellPlaceholder.svelte";
 
 // Login and register stay in the entry bundle so first paint needs no extra request.
 // Every /me page is its own chunk, fetched when its route is first opened.
-const page = () => import("./Placeholder.svelte");
+const page = () => import("./PagePlaceholder.svelte");
 
 export const routes = {
   "/login": Placeholder,

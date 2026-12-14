@@ -1,0 +1,26 @@
+/* Loading placeholders (perf toolkit item 1). Fixed heights match the real content so nothing jumps when it arrives. */
+.skel {
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--bg-surface) 20%, var(--bg-surface-hover) 45%, var(--bg-surface) 70%);
+  background-size: 220% 100%;
+  animation: skel-shimmer 1.4s ease-in-out infinite;
+}
+.skel-line { height: 12px; }
+.skel-line + .skel-line { margin-top: 10px; }
+.skel-title { height: 26px; width: min(320px, 60%); }
+.skel-pill { height: 30px; width: 96px; border-radius: 999px; }
+.skel-box { border: 1px solid var(--border); border-radius: 14px; background: var(--bg-elevated); box-shadow: var(--shadow-card); padding: 19px 20px; min-width: 0; }
+.skel-box .skel-line:first-child { width: 40%; }
+.skel-value { height: 30px; width: 55%; margin: 14px 0 8px; }
+.skel-cards { display: grid; grid-template-columns: repeat(var(--skel-cols, 4), minmax(0, 1fr)); gap: 12px; }
+.skel-chart { height: var(--skel-h, 220px); border-radius: 10px; }
+.skel-table { border: 1px solid var(--border); border-radius: 14px; background: var(--bg-elevated); overflow: hidden; }
+.skel-row { display: grid; grid-template-columns: repeat(var(--skel-cols, 5), minmax(0, 1fr)); gap: 16px; align-items: center; height: 46px; padding: 0 16px; border-top: 1px solid var(--border); }
+.skel-row:first-child { border-top: 0; height: 40px; background: var(--bg-surface); }
+.skel-stack { display: grid; gap: 16px; }
+@keyframes skel-shimmer { to { background-position: -220% 0; } }
+@media (max-width: 820px) { .skel-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .skel-row { grid-template-columns: repeat(min(var(--skel-cols, 5), 3), minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }

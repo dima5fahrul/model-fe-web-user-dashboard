@@ -1,0 +1,9 @@
+/* Compact text switch: a soft track hugging its labels, the chosen one raised on a light pill. */
+.seg-tabs { display: inline-flex; align-self: flex-start; gap: 2px; max-width: 100%; padding: 3px; border: 1px solid var(--border-subtle); border-radius: 999px; background: var(--bg-surface-hover); overflow-x: auto; scrollbar-width: none; }
+.seg-tabs::-webkit-scrollbar { display: none; }
+.seg-tabs button { flex: 0 0 auto; min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); font-family: var(--sans); font-size: 0.76rem; font-weight: 600; letter-spacing: 0; white-space: nowrap; cursor: pointer; transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease; }
+.seg-tabs button:hover { color: var(--text-heading); }
+.seg-tabs button[aria-pressed="true"] { background: var(--bg-elevated); color: var(--accent-ink); box-shadow: 0 1px 3px rgba(21, 30, 39, 0.14); }
+.seg-tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.seg-tabs.is-centered { align-self: center; }
+@media (max-width: 420px) { .seg-tabs button { padding: 0 11px; font-size: 0.72rem; } }

@@ -1,0 +1,37 @@
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-top: 0.85rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.pager-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.pager-size { display: inline-flex; align-items: center; gap: 0.45rem; margin-right: 0.6rem; }
+.pager-size select {
+  height: 2rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated, var(--bg-surface));
+  color: var(--text);
+  font: inherit;
+}
+.pager-btn {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated, var(--bg-surface));
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.pager-btn:hover:not(:disabled):not(.is-active) { background: var(--bg-surface-hover); }
+.pager-btn:disabled { opacity: 0.4; cursor: default; }
+.pager-btn.is-active { background: var(--accent); border-color: var(--accent); color: var(--bg-elevated); font-weight: 650; }
+.pager-btn:focus-visible, .pager-size select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pager-gap { padding: 0 0.2rem; }

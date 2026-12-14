@@ -35,6 +35,9 @@ for (const c of cases) {
         const shot = (p: Page) => p.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' })
         const [a, b] = await Promise.all([shot(proto), shot(portal)])
         await expectSameScreenshot(a, b, label.replace(/\s+/g, '-'))
+        // Again: requests fired late (after ready/act, during screenshots) must have fixtures too.
+        expect(unmatched.get(proto), 'prototype hit endpoints without fixture').toEqual([])
+        expect(unmatched.get(portal), 'portal hit endpoints without fixture').toEqual([])
       } finally {
         await Promise.all([proto.context().close(), portal.context().close()])
       }

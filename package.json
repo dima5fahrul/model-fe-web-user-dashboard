@@ -26,6 +26,7 @@
     "@types/pixelmatch": "^5.2.6",
     "@types/pngjs": "^6.0.5",
     "dependency-cruiser": "^18.9.1",
+    "diff": "^9.0.0",
     "jsdom": "^31.3.0",
     "oxlint": "^1.97.0",
     "pixelmatch": "^8.0.0",

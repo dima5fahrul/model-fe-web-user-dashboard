@@ -5,6 +5,7 @@ import type { Lang, Persona, Theme } from './personas.ts'
 import { dashboardEmptyBalance, dashboardMember, dashboardNoUsage, dashboardOwner } from './dashboardFixtures.ts'
 import { modelsData } from './modelsFixtures.ts'
 import { guidesData } from './guidesFixtures.ts'
+import { profileSaved, renamedProfile } from './profileFixtures.ts'
 import { playgroundData, playgroundReply, REPLY } from './playgroundFixtures.ts'
 import { keysCreated, keysData, keysEmptyBalance } from './keysFixtures.ts'
 import { smartCreated, smartDisabled, smartFull, smartStatsDown } from './smartFixtures.ts'
@@ -330,6 +331,21 @@ export const cases: VisualCase[] = [
       await page.press('.user-composer-box textarea', 'Enter')
       await expect(page.locator('.user-msg.bot .user-bubble')).toHaveText(REPLY)
       await page.locator('.user-msg.bot .user-routed').waitFor()
+    },
+  },
+  { name: 'profile', path: '/me/profile', persona: 'member', ready: '.profile-form input[autocomplete="name"]', full: true },
+  {
+    // Rename, save: the PATCH answer, the reloaded profile (page and shell chip) and the notice.
+    name: 'profile-saved', path: '/me/profile', persona: 'member', ready: '.profile-form input[autocomplete="name"]', overrides: profileSaved,
+    act: async (page) => {
+      await page.fill('.profile-form input[autocomplete="name"]', 'Mina Baru')
+      // Registered last, so it wins over mockApi for the reload; anything else falls back to the fixtures.
+      await page.route('**/api/v1/me/profile', (route) => route.request().method() === 'GET'
+        ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: renamedProfile, error: null }) })
+        : route.fallback())
+      await page.click('.profile-form button[type="submit"]')
+      await page.locator('.profile-saved').waitFor()
+      await expect(page.locator('.app-user-chip span')).toContainText('Mina Baru')
     },
   },
   { name: 'keys-empty-balance', path: '/me/keys', persona: 'member', ready: '.user-balance-banner ~ .user-list .user-list-row', overrides: keysEmptyBalance },

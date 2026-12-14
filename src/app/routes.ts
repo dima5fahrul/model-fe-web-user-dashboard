@@ -27,7 +27,7 @@ export const routes = {
     "/me/guides": () => import("../features/guides/ui/GuidesPage.svelte"),
     "/me/smart-routing": () => import("../features/smart-routing/ui/SmartRoutingPage.svelte"),
     "/me/chat": () => import("../features/playground/ui/PlaygroundPage.svelte"),
-    "/me/profile": page,
+    "/me/profile": () => import("../features/profile/ui/ProfilePage.svelte"),
     "/me/company": page,
     "/me/prompts": page,
     "/me/skills": page,

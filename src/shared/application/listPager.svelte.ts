@@ -1,6 +1,6 @@
 // Client-side paging of a whole list (P:usePagination): a new search (resetKey) or page size lands
 // on page 1, and a page picked before is not remembered when the search changes back.
-import { paginate, pageResetter, type PagePick } from "../../../shared/domain/pagination";
+import { paginate, pageResetter, type PagePick } from "../domain/pagination";
 
 export interface ListPager<T> {
   readonly pageItems: T[];

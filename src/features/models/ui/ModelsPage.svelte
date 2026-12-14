@@ -3,7 +3,7 @@
   import { locale } from "../../../shared/i18n/locale.svelte";
   import Async from "../../../shared/ui/Async.svelte";
   import Pagination from "../../../shared/ui/Pagination.svelte";
-  import { createListPager } from "../application/listPager.svelte";
+  import { createListPager } from "../../../shared/application/listPager.svelte";
   import { createModels } from "../application/models.svelte";
   import { filterModels } from "../domain/models";
   import CopyId from "./CopyId.svelte";

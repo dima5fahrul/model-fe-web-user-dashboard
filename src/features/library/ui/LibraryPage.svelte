@@ -6,7 +6,7 @@
   import Modal from "../../../shared/ui/Modal.svelte";
   import Pagination from "../../../shared/ui/Pagination.svelte";
   import SourceLine from "../../../shared/ui/SourceLine.svelte";
-  import { createLibrary, loadLibraryEntry } from "../application/library.svelte";
+  import { createLibrary, errorCode, loadLibraryEntry } from "../application/library.svelte";
   import { downloadName, filterLibrary, libraryKind, type LibraryEntry, type LibraryKind } from "../domain/library";
   import "./library.css";
 
@@ -35,9 +35,11 @@
   let copied = $state(false);
   let actionError = $state<string | null>(null);
 
+  const failure = $derived(library.failure ? errorCode(library.failure) : null);
   // The prototype shows an empty list once the read failed (items = []), "Loading..." before.
-  const items = $derived(library.data ? library.data : library.error ? [] : library.loading ? null : []);
-  const error = $derived(actionError ? locale.feedback(actionError) : library.error);
+  const items = $derived(library.data ? library.data : failure ? [] : library.loading ? null : []);
+  const errorShown = $derived(actionError ?? failure);
+  const error = $derived(errorShown ? locale.feedback(errorShown) : null);
   const list = $derived(filterLibrary(items ?? [], q));
   const pg = createListPager(() => list, () => `${q}|${kind}`, 20);
 

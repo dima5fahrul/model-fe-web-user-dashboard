@@ -5,7 +5,7 @@ import { addUnit, createOrgKey, removeUnit, renameUnit, saveOrgKeyLimits } from 
 // The requests of the company page, with their full bodies (P:HierarchyTab, P:OrgKeys).
 const BASE = "/api/v1/org/org_acme";
 let fetchMock: ReturnType<typeof vi.fn>;
-const sent = () => fetchMock.mock.calls.map(([path, init]: [string, RequestInit]) => ({
+const sent = () => (fetchMock.mock.calls as [string, RequestInit][]).map(([path, init]) => ({
   path, method: init?.method ?? "GET", body: init?.body === undefined ? undefined : JSON.parse(init.body as string),
 }));
 

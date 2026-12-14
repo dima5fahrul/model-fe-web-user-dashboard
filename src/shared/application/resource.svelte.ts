@@ -8,6 +8,8 @@ import { currentMutationEpoch, invalidateIfMutatedSince, queryClient, queryOptio
 export interface ApiResource<T> {
   readonly data: T | null;
   readonly error: string | null;
+  // The failure itself (null when none), for pages that word errors their own way.
+  readonly failure: unknown;
   readonly loading: boolean;
   reload(): Promise<void>;
   mutate(next: T | null): void;
@@ -42,6 +44,7 @@ export function createApiResource<T>(path: () => string | null): ApiResource<T> 
       if (!err) return null;
       return err instanceof ApiError ? locale.feedback(err.code) : locale.t("common.error.generic");
     },
+    get failure() { return query.error ?? null; },
     get loading() { return path() === null || (query.data === undefined && query.error === null); },
     async reload() {
       if (path() === null) return;

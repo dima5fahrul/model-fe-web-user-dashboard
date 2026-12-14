@@ -16,7 +16,8 @@ const key = (id: string): MeKey => ({
 function fakeKeys(list: MeKey[]) {
   const seen: (MeKey[] | null)[] = [];
   const res: ApiResource<MeKey[]> & { seen: typeof seen } = {
-    data: list, error: null, loading: false, seen,
+    data: list, error: null,
+    failure: null, loading: false, seen,
     reload: vi.fn(async () => {}),
     mutate(next) { seen.push(next); (res as { data: MeKey[] | null }).data = next; },
   };

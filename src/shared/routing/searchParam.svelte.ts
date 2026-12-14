@@ -2,7 +2,7 @@
 // like the prototype's setParams(..., { replace: true }).
 import { searchParams } from "sv-router";
 
-export function searchParam(name: string): { readonly value: string | null; set(v: string): void } {
+export function searchParam(name: string): { readonly value: string | null; set(v: string): void; remove(): void } {
   return {
     get value() {
       const raw = searchParams.get(name);
@@ -10,6 +10,9 @@ export function searchParam(name: string): { readonly value: string | null; set(
     },
     set(v: string) {
       searchParams.set(name, v, { replace: true });
+    },
+    remove() {
+      searchParams.delete(name, undefined, { replace: true });
     },
   };
 }

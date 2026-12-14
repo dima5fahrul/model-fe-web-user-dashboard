@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import type { MeKey } from "../../../shared/domain/me";
   import { locale } from "../../../shared/i18n/locale.svelte";
   import IdSource from "../../../shared/ui/IdSource.svelte";
@@ -14,6 +15,8 @@
     value: LimitsDraft; onChange: (v: LimitsDraft) => void; edit?: MeKey; hideExpiry?: boolean; modelsPath?: string;
   } = $props();
   const uid = $props.id();
+  // React writes a textarea's first value as its text content (the default value) and never updates it.
+  const initialText = (el: HTMLTextAreaElement) => { el.textContent = untrack(() => value.ips); };
   // Filled by IdSource (first in the markup): the second generated id, like the prototype's second useId().
   let ipId = $state("");
   const modelList = createModelList(() => modelsPath);
@@ -69,7 +72,7 @@
 
   <div class="smart-field">
     <label for={ipId}>{locale.ui("IP allowlist (CIDR supported)")}</label>
-    <textarea id={ipId} rows={3} value={value.ips} oninput={(e) => set({ ips: e.currentTarget.value })} placeholder={"203.0.113.5\n203.0.113.0/24"} spellcheck={false}></textarea>
+    <textarea id={ipId} rows={3} value={value.ips} oninput={(e) => set({ ips: e.currentTarget.value })} placeholder={"203.0.113.5\n203.0.113.0/24"} spellcheck={false} {@attach initialText}></textarea>
     <p class="smart-help">{locale.ui("One entry per line. Leave empty to allow any IP address. Do not over-trust this feature, IP addresses can be spoofed. Prefer a gateway such as nginx or a CDN.")}</p>
   </div>
 {/if}

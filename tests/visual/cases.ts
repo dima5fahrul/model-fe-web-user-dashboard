@@ -5,6 +5,7 @@ import type { Lang, Persona, Theme } from './personas.ts'
 import { dashboardEmptyBalance, dashboardMember, dashboardNoUsage, dashboardOwner } from './dashboardFixtures.ts'
 import { modelsData } from './modelsFixtures.ts'
 import { keysCreated, keysData, keysEmptyBalance } from './keysFixtures.ts'
+import { smartCreated, smartDisabled, smartFull, smartStatsDown } from './smartFixtures.ts'
 import { lowBilling, memberBilling, ownerBilling } from './billingFixtures.ts'
 import { logsData, logsFilteredData, logsPage, performanceFull, providersFull, usageData, usageEmpty, usageFull, usageTabData, usageUnavailable } from './usageFixtures.ts'
 
@@ -41,6 +42,19 @@ const SHELL_PAGE_DATA: Fixtures = {
   'GET /api/v1/me/keys': pageDown,
   'GET /api/v1/me/logs': pageDown,
   'GET /api/v1/me/usage': pageDown,
+}
+
+// Smart Routing: the period stats load after the key list that `ready` waits for.
+const smartStatsShown = async (page: Page) => {
+  await expect(page.locator('.smart-kpis .overview-kpi-value').nth(2)).not.toHaveText('-')
+}
+const smartReady = '.smart-keys-table tbody tr'
+const openSmartWizard = async (page: Page) => {
+  await smartStatsShown(page)
+  await page.click('.smart-keys-head .admin-button')
+  await page.fill('dialog[open] input[maxlength="60"]', 'Support bot 2')
+  await page.click('dialog[open] button[type="submit"]')
+  await page.locator('dialog[open] .smart-setup').waitFor()
 }
 
 // The account cards load separately from the usage data that `ready` waits for.
@@ -207,6 +221,82 @@ export const cases: VisualCase[] = [
       await page.locator('dialog[open] .admin-modal-message').waitFor()
     },
   },
+  // Smart Routing: console with stats, key detail (savings, edit limits), wizard steps, the new key,
+  // the about dialog, stats unavailable, and smart_routing off (the route still opens, like the prototype).
+  { name: 'smart', path: '/me/smart-routing', persona: 'member', ready: smartReady, full: true, overrides: smartFull, act: smartStatsShown },
+  {
+    name: 'smart-stats', path: '/me/smart-routing', persona: 'member', ready: smartReady, overrides: smartFull,
+    act: async (page) => {
+      await smartStatsShown(page)
+      await page.locator('.smart-key-row').first().click()
+      await page.locator('dialog[open] .smart-tier-table tbody tr').first().waitFor()
+    },
+  },
+  {
+    name: 'smart-edit-limits', path: '/me/smart-routing', persona: 'member', ready: smartReady, overrides: smartFull,
+    act: async (page) => {
+      await smartStatsShown(page)
+      await page.locator('.smart-key-row').nth(1).locator('.smart-key-open').click()
+      await page.locator('dialog[open] .smart-section-head:has(h3) .admin-button').nth(1).click()
+      await page.locator('dialog[open] .smart-detail form .limit-row').first().waitFor()
+    },
+  },
+  {
+    name: 'smart-change-setup', path: '/me/smart-routing', persona: 'member', ready: smartReady, overrides: smartFull,
+    act: async (page) => {
+      await smartStatsShown(page)
+      await page.locator('.smart-key-row').nth(1).click()
+      await page.locator('dialog[open] .smart-section-head .admin-button').first().click()
+      await page.locator('dialog[open] .smart-detail .smart-setup').waitFor()
+    },
+  },
+  {
+    name: 'smart-create-key', path: '/me/smart-routing', persona: 'member', ready: smartReady, overrides: smartFull,
+    act: async (page) => {
+      await openSmartWizard(page)
+      await page.locator('dialog[open] .smart-tier-row').nth(2).locator('.smart-change').click()
+      await page.locator('dialog[open] .smart-tier-row').nth(2).locator('[role="combobox"]').waitFor()
+    },
+  },
+  {
+    name: 'smart-create-limits', path: '/me/smart-routing', persona: 'member', ready: smartReady, overrides: smartFull,
+    act: async (page) => {
+      await openSmartWizard(page)
+      await page.click('dialog[open] button[type="submit"]')
+      await page.locator('dialog[open] .smart-summary').waitFor()
+      await page.locator('dialog[open] .limit-master .admin-switch').click()
+      await page.locator('dialog[open] .limit-row').first().waitFor()
+    },
+  },
+  {
+    name: 'smart-created', path: '/me/smart-routing', persona: 'member', ready: smartReady, overrides: smartCreated,
+    act: async (page) => {
+      await openSmartWizard(page)
+      await page.click('dialog[open] button[type="submit"]')
+      await page.locator('dialog[open] .smart-summary').waitFor()
+      await page.click('dialog[open] button[type="submit"]')
+      await page.locator('dialog[open] pre.user-code').waitFor()
+    },
+  },
+  {
+    name: 'smart-about', path: '/me/smart-routing', persona: 'member', ready: smartReady, overrides: smartFull,
+    act: async (page) => {
+      await smartStatsShown(page)
+      await page.click('.smart-howto .admin-button')
+      await page.locator('dialog[open] .smart-diagram').waitFor()
+    },
+  },
+  {
+    // ?new=1 (the API keys page's link) opens the wizard and drops the parameter.
+    name: 'smart-new', path: '/me/smart-routing?new=1', persona: 'member', ready: smartReady, overrides: smartFull,
+    act: async (page) => {
+      await smartStatsShown(page)
+      await page.locator('dialog[open] .smart-stepper').waitFor()
+      await expect(page).not.toHaveURL(/new=1/)
+    },
+  },
+  { name: 'smart-stats-unavailable', path: '/me/smart-routing', persona: 'member', ready: `.usage-note ~ .smart-keys-panel ${smartReady}`, overrides: smartStatsDown },
+  { name: 'smart-disabled', path: '/me/smart-routing', persona: 'member', ready: '.overview-panel.user-empty p', full: true, overrides: smartDisabled },
   { name: 'keys-empty-balance', path: '/me/keys', persona: 'member', ready: '.user-balance-banner ~ .user-list .user-list-row', overrides: keysEmptyBalance },
 ]
 

@@ -7,5 +7,6 @@ export {
   creditWarning, emptyLimits, keyState, limitsDraftFor, limitsPayload, limitsProblem, parseIps, MAX_IPS, MAX_MODELS,
   type Expiry, type KeyState, type LimitsDraft, type LimitsProblem,
 } from "./domain/limits";
-export { checkLimits, type Outcome } from "./application/keys.svelte";
+export { checkLimits, createConfig, createKeys, revokeKey, type Outcome } from "./application/keys.svelte";
+export { KEYS_PATH } from "./data/keysRepository";
 export { createSetupState, type SetupState } from "./application/setupState.svelte";

@@ -5,12 +5,17 @@ import { compression } from 'vite-plugin-compression2'
 // base is '/app/' in production because the dashboard deploys at
 // modexa.linkit360.ai/app. Dev stays at '/' on port 5174 so it can run
 // next to the React prototype on 5173.
-export default defineConfig(({ command }) => ({
+// `vite --mode mock` (npm run dev:mock) answers the API from fixtures instead of the gateway.
+export default defineConfig(async ({ command, mode }) => ({
   base: command === 'build' ? '/app/' : '/',
   // The visual harness runs a second dev server (with VITE_ADMIN_PANEL_URL) and gives it its own cache.
   cacheDir: process.env.VITE_CACHE_DIR ?? 'node_modules/.vite',
-  // Precompressed .gz/.br next to every text asset: nginx serves them with gzip_static (and brotli_static where available).
-  plugins: [svelte(), ...(command === 'build' ? [compression({ algorithms: ['gzip', 'brotliCompress'], exclude: [/\.(png|jpe?g|webp|avif|woff2?)$/i], threshold: 1024 })] : [])],
+  plugins: [
+    svelte(),
+    ...(command === 'serve' && mode === 'mock' ? [(await import('./mock/plugin.ts')).mockApi()] : []),
+    // Precompressed .gz/.br next to every text asset: nginx serves them with gzip_static (and brotli_static where available).
+    ...(command === 'build' ? [compression({ algorithms: ['gzip', 'brotliCompress'], exclude: [/\.(png|jpe?g|webp|avif|woff2?)$/i], threshold: 1024 })] : []),
+  ],
   build: {
     rolldownOptions: {
       output: {
@@ -26,7 +31,7 @@ export default defineConfig(({ command }) => ({
   server: {
     port: 5174,
     strictPort: true,
-    proxy: {
+    proxy: mode === 'mock' ? undefined : {
       '/api': 'http://localhost:8080',
       // OpenAI-compatible inference endpoint, so the base URL shown in the integration guides works locally.
       '/v1': 'http://localhost:8080',

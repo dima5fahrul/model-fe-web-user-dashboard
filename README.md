@@ -16,6 +16,18 @@ npm run dev                               # http://localhost:5174
 Dev server berjalan di port **5174** (prototype React di 5173, jadi keduanya bisa jalan berdampingan).
 Request `/api` dan `/v1` diteruskan (proxy) ke gateway `localhost:8080`, lihat `vite.config.ts`.
 
+### Tanpa gateway (data mock)
+
+```sh
+npm run dev:mock                          # http://localhost:5174, API dijawab dari fixture
+```
+
+Login dengan password apa saja. Email berawalan `member` (misalnya `member@acme.test`) masuk sebagai
+anggota, email lain masuk sebagai pemilik perusahaan (dengan menu Manajemen Perusahaan). Datanya diambil
+dari fixture tes visual (`tests/visual/*Fixtures.ts`, digabung di `mock/fixtures.ts`). Perubahan data
+(buat kunci, isi saldo, ubah nama) hanya pura-pura dan hilang saat server dimatikan. Mode ini hanya
+untuk dev server, tidak ikut ke build produksi.
+
 ## Env
 
 Dibaca Vite **saat build** (bukan saat container jalan). Salin `.env.example` ke `.env.local` kalau perlu.
@@ -31,7 +43,7 @@ Jangan commit nilai rahasia. `.env.example` hanya berisi kunci kosong.
 
 | Perintah | Isi |
 | --- | --- |
-| `npm run lint` | oxlint, aturan layer (dependency-cruiser), typecheck tes visual |
+| `npm run lint` | oxlint, aturan layer (dependency-cruiser), typecheck tes visual, config, dan mock |
 | `npm test` | Vitest (unit dan komponen) |
 | `npm run build` | svelte-check lalu build ke `dist/` dengan base `/app/` |
 | `npm run perf:budget` | Ukuran chunk; gagal kalau JS first-load > 100 KB gzip (`BUDGET_KB`) |

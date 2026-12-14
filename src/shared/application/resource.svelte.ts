@@ -3,7 +3,7 @@
 import { createQuery } from "@tanstack/svelte-query";
 import { ApiError, apiGet } from "../data/apiClient";
 import { locale } from "../i18n/locale.svelte";
-import { queryClient, queryOptionsFor } from "./queryClient";
+import { currentMutationEpoch, invalidateIfMutatedSince, queryClient, queryOptionsFor } from "./queryClient";
 
 export interface ApiResource<T> {
   readonly data: T | null;
@@ -22,7 +22,14 @@ export function createApiResource<T>(path: () => string | null): ApiResource<T> 
     const p = path();
     return {
       queryKey: keyFor(p),
-      queryFn: ({ signal }) => apiGet<T>(p as string, { signal }),
+      // No abort signal: unmounting only detaches the caller, the shared request still completes
+      // and is cached (the prototype never aborts it either).
+      queryFn: async () => {
+        const epoch = currentMutationEpoch();
+        const data = await apiGet<T>(p as string);
+        invalidateIfMutatedSince(epoch, keyFor(p));
+        return data;
+      },
       enabled: p !== null,
       ...queryOptionsFor(p ?? ""),
     };

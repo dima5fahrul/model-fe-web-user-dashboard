@@ -20,8 +20,23 @@ export function queryOptionsFor(path: string): { staleTime: number; gcTime: numb
 
 // Success or failure, the server may have changed: mark everything stale, but leave what is
 // on screen alone until its next mount or reload().
+// Counts settled mutations, so a GET that started before one can tell its answer may be outdated.
+let mutationEpoch = 0;
+
+export function currentMutationEpoch(): number {
+  return mutationEpoch;
+}
+
+// The caller still shows a late answer (like the prototype), but the next mount refetches it.
+export function invalidateIfMutatedSince(epoch: number, queryKey: readonly unknown[]): void {
+  if (epoch === mutationEpoch) return;
+  // After the current task, so it lands once the query has stored the data.
+  setTimeout(() => void queryClient.invalidateQueries({ queryKey, exact: true, refetchType: "none" }), 0);
+}
+
 export function installMutationInvalidation(): () => void {
   return onMutationSettled(() => {
+    mutationEpoch++;
     void queryClient.invalidateQueries({ refetchType: "none" });
   });
 }

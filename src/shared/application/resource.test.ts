@@ -83,6 +83,37 @@ describe("createApiResource", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
+  it("refetches on remount when a GET resolved after a mutation", async () => {
+    let release!: () => void;
+    fetchMock.mockImplementationOnce((path: string) => new Promise<Response>((resolve) => {
+      release = () => resolve(jsonResponse({ data: { path }, error: null }));
+    }));
+    const shown = render(ResourceProbe, { path: "/api/v1/me/profile" });
+    await flush();
+    await apiPost("/api/v1/me/profile", {});
+    release();
+    await flush();
+    expect(text("data")).toEqual([JSON.stringify({ path: "/api/v1/me/profile" })]);
+    shown.unmount();
+    render(ResourceProbe, { path: "/api/v1/me/profile" });
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps caching a shared GET when unmounted mid-fetch", async () => {
+    fetchMock.mockImplementationOnce((path: string) => new Promise<Response>((resolve) => {
+      setTimeout(() => resolve(jsonResponse({ data: { path }, error: null })), 100);
+    }));
+    const first = render(ResourceProbe, { path: "/api/v1/me/profile" });
+    await flush();
+    first.unmount();
+    await flush(200);
+    render(ResourceProbe, { path: "/api/v1/me/profile" });
+    expect(text("loading")).toEqual(["false"]);
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("translates an ApiError and does not navigate", async () => {
     const before = window.location.href;
     fetchMock.mockImplementation(async () =>

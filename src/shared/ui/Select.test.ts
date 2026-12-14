@@ -216,4 +216,20 @@ describe("Select pointer selection", () => {
     expect(container.hasAttribute("aria-hidden")).toBe(false);
     expect(container.hasAttribute("data-aria-hidden")).toBe(false);
   });
+
+  it("restores aria-hidden on the page when unmounted while open", async () => {
+    const outside = document.createElement("div");
+    outside.setAttribute("aria-hidden", "false");
+    document.body.appendChild(outside);
+    const { container, unmount } = render(SelectProbe);
+    await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+    await tick();
+    expect(outside.getAttribute("aria-hidden")).toBe("true");
+    unmount();
+    await tick();
+    expect(outside.hasAttribute("aria-hidden")).toBe(false);
+    expect(outside.hasAttribute("data-aria-hidden")).toBe(false);
+    expect(container.hasAttribute("aria-hidden")).toBe(false);
+    outside.remove();
+  });
 });

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { logsPath, logsSignature, msFmt, pageFor } from "./logs";
+import { logsPath, logsSignature, msFmt, pageResetter } from "./logs";
 
 const none = { model: "", tier: "", status: "", key: "", q: "" };
 
@@ -12,12 +12,19 @@ test("logsPath adds only the filters that are set", () => {
     .toBe("/api/v1/me/logs?from=2026-12-01&to=2026-12-10&page=2&page_size=20&model_id=m1&status=error&q=halo");
 });
 
-test("a changed filter or range sends the page back to 1", () => {
+test("a changed filter or range sends the page back to 1, and changing it back does not restore the page", () => {
   const range = { from: "2026-12-01", to: "2026-12-10" };
-  const picked = { sig: logsSignature(range, none), page: 3 };
-  expect(pageFor(picked, logsSignature(range, none))).toBe(3);
-  expect(pageFor(picked, logsSignature(range, { ...none, tier: "simple" }))).toBe(1);
-  expect(pageFor(picked, logsSignature({ ...range, to: "2026-12-09" }, none))).toBe(1);
+  const pageOf = pageResetter();
+  const base = logsSignature(range, none);
+  expect(pageOf(base, { page: 1 })).toBe(1);
+  const third = { page: 3 };
+  expect(pageOf(base, third)).toBe(3);
+  expect(pageOf(logsSignature(range, { ...none, status: "error" }), third)).toBe(1);
+  expect(pageOf(base, third)).toBe(1);
+  const second = { page: 2 };
+  expect(pageOf(base, second)).toBe(2);
+  expect(pageOf(logsSignature({ ...range, to: "2026-12-09" }, none), second)).toBe(1);
+  expect(pageOf(base, second)).toBe(1);
 });
 
 test("msFmt", () => {

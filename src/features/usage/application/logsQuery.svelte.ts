@@ -2,7 +2,7 @@
 import { createApiResource, type ApiResource } from "../../../shared/application/resource.svelte";
 import type { DateRange } from "../../../shared/domain/dateRange";
 import type { MeLogs } from "../../../shared/domain/me";
-import { logsPath, logsSignature, pageFor, type LogFilters } from "../domain/logs";
+import { logsPath, logsSignature, pageResetter, type LogFilters, type PagePick } from "../domain/logs";
 import { debounced } from "./debounced.svelte";
 import { keepLatest } from "./keepLatest.svelte";
 
@@ -29,9 +29,10 @@ export function createLogsQuery(range: () => DateRange | null): LogsQuery {
   const q = debounced(() => text.trim(), SEARCH_DELAY);
   const filters = $derived<LogFilters>({ ...selects, q: q.value });
   const sig = $derived(logsSignature(range(), filters));
-  let picked = $state({ sig: "", page: 1 });
+  let picked = $state.raw<PagePick>({ page: 1 });
   let pageSize = $state(20);
-  const page = $derived(pageFor(picked, sig));
+  const pageAfterReset = pageResetter();
+  const page = $derived(pageAfterReset(sig, picked));
   const logs = createApiResource<MeLogs>(() => logsPath(range(), filters, page, pageSize));
   const options = keepLatest(() => logs.data?.filter_options);
 
@@ -44,7 +45,7 @@ export function createLogsQuery(range: () => DateRange | null): LogsQuery {
     logs,
     get options() { return options.value; },
     setSelect(name, value) { selects = { ...selects, [name]: value }; },
-    setPage(p) { picked = { sig, page: p }; },
-    setPageSize(size) { pageSize = size; picked = { sig, page: 1 }; },
+    setPage(p) { picked = { page: p }; },
+    setPageSize(size) { pageSize = size; picked = { page: 1 }; },
   };
 }

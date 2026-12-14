@@ -44,13 +44,13 @@ export async function expectSameScreenshot(a: Buffer, b: Buffer, name: string): 
   expect(ratio, `${name}: ${pixels} px differ (${(ratio * 100).toFixed(3)}%), see ${name}-diff.png`).toBeLessThanOrEqual(MAX_DIFF_RATIO)
 }
 
-async function normalizedRoot(page: Page): Promise<string> {
-  return page.locator('#root').evaluate(normalizeRoot)
+async function normalizedRoot(page: Page, mask: string[]): Promise<string> {
+  return page.locator('#root').evaluate(normalizeRoot, mask)
 }
 
 // pageA = prototype, pageB = portal. Soft assertion: the screenshot comparison still runs.
-export async function expectSameDom(pageA: Page, pageB: Page): Promise<void> {
-  const [a, b] = await Promise.all([normalizedRoot(pageA), normalizedRoot(pageB)])
+export async function expectSameDom(pageA: Page, pageB: Page, mask: string[] = []): Promise<void> {
+  const [a, b] = await Promise.all([normalizedRoot(pageA, mask), normalizedRoot(pageB, mask)])
   if (a !== b) {
     const diff = createTwoFilesPatch('prototype', 'portal', `${a}\n`, `${b}\n`, '', '', { context: 3 })
     writeFileSync(artifact('dom-prototype.html'), a)

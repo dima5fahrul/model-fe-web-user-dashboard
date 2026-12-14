@@ -7,6 +7,8 @@ import { compression } from 'vite-plugin-compression2'
 // next to the React prototype on 5173.
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? '/app/' : '/',
+  // The visual harness runs a second dev server (with VITE_ADMIN_PANEL_URL) and gives it its own cache.
+  cacheDir: process.env.VITE_CACHE_DIR ?? 'node_modules/.vite',
   // Precompressed .gz/.br next to every text asset: nginx serves them with gzip_static (and brotli_static where available).
   plugins: [svelte(), ...(command === 'build' ? [compression({ algorithms: ['gzip', 'brotliCompress'], exclude: [/\.(png|jpe?g|webp|avif|woff2?)$/i], threshold: 1024 })] : [])],
   build: {

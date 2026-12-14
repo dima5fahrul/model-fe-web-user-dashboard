@@ -13,7 +13,8 @@ npm run test:visual -- -g login      # one case (all its variants)
 PROTOTYPE_DIR=/path/to/dashboard npm run test:visual
 ```
 
-Playwright starts both dev servers (prototype on 5173, portal on 5174) or reuses running ones.
+Playwright starts the dev servers (prototype on 5173, portal on 5174, portal with
+`VITE_ADMIN_PANEL_URL=/` on 5175) or reuses running ones.
 
 ## Files
 
@@ -32,6 +33,16 @@ Playwright starts both dev servers (prototype on 5173, portal on 5174) or reuses
 - `compare.ts`: `expectSameDom` (comments, `value`/`checked`/`selected` stripped, generated ids
   renamed by order) and `expectSameScreenshot` (pixelmatch threshold 0.1, fails above 0.1% of
   pixels or on a size mismatch).
+
+- `mask: string[]` on a case: selectors whose content is left out of both comparisons. In the DOM
+  diff the element keeps its tag and attributes and its content becomes `[masked]`; for the
+  screenshot its children get `display: none` (so both pages have the same height) and Playwright
+  paints over its box. The shell cases mask `main.app-content` until the pages are ported.
+- `adminPanelUrl: true` on a case: compare against the portal on 5175, a second dev server started
+  with `VITE_ADMIN_PANEL_URL=/` (and its own `VITE_CACHE_DIR`), so the "Back to admin" link shows.
+  `/` is where the prototype's own link points, so `href` matches. Without the flag the portal runs
+  without the env and hides the link; the prototype always shows it for a platform admin, so such
+  a case removes `.app-collapse-toggle` from the prototype in `act`.
 
 ## Adding a case (Tasks 10-21)
 

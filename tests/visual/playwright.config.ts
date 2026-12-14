@@ -31,5 +31,15 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
     },
+    {
+      // Second portal with the "Back to admin" link configured. "/" is where the prototype's own
+      // link points, so href matches. Separate cacheDir: two dev servers must not share deps optimizing.
+      command: 'npx vite --port 5175 --strictPort',
+      cwd: repoRoot,
+      env: { VITE_ADMIN_PANEL_URL: '/', VITE_CACHE_DIR: 'node_modules/.vite-admin-url' },
+      url: 'http://localhost:5175',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
   ],
 })

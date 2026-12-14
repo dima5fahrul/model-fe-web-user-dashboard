@@ -15,6 +15,10 @@ export interface VisualCase {
   full?: boolean
   /** Extra or replacing fixtures for this case, keyed "METHOD /api/v1/path". */
   overrides?: Fixtures
+  /** Selectors whose content is left out of both comparisons (DOM: `[masked]`, screenshot: hidden + painted over). */
+  mask?: string[]
+  /** true: run the portal built with VITE_ADMIN_PANEL_URL="/" (port 5175) instead of without it (5174). */
+  adminPanelUrl?: boolean
 }
 
 export const cases: VisualCase[] = [

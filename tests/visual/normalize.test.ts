@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { normalizeRoot } from './normalize.ts'
 
-function norm(html: string): string {
+function norm(html: string, mask: string[] = []): string {
   const root = document.createElement('div')
   root.id = 'root'
   root.innerHTML = html
-  return normalizeRoot(root)
+  return normalizeRoot(root, mask)
 }
 
 describe('normalizeRoot', () => {
@@ -62,5 +62,21 @@ describe('normalizeRoot', () => {
 
   it('serializes one tag or text per line, indented', () => {
     expect(norm('<p class="a">hi <b>x</b></p>')).toBe('<div id="root">\n  <p class="a">\n    hi\n    <b>\n      x\n    </b>\n  </p>\n</div>')
+  })
+
+  it('replaces the content of masked elements with a placeholder, keeping the element itself', () => {
+    const react = '<main id="main-content" class="app-content"><section class="home">React page</section></main><footer>f</footer>'
+    const svelte = '<main id="main-content" class="app-content"><p>placeholder</p><!----></main><footer>f</footer>'
+    expect(norm(react, ['main'])).toBe(norm(svelte, ['main']))
+    expect(norm(react, ['main'])).toContain('<main class="app-content" id="main-content">\n    [masked]\n  </main>')
+    expect(norm(react, ['main'])).not.toBe(norm(svelte.replace('app-content', 'other'), ['main']))
+    expect(norm(react)).not.toBe(norm(svelte))
+  })
+
+  it('does not touch the original DOM when masking', () => {
+    const root = document.createElement('div')
+    root.innerHTML = '<main><b>x</b></main>'
+    normalizeRoot(root, ['main'])
+    expect(root.innerHTML).toBe('<main><b>x</b></main>')
   })
 })

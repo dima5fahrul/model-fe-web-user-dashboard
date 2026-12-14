@@ -17,16 +17,20 @@ function serve(data: Record<string, unknown>): void {
   });
 }
 
-async function start(url: string, token: string) {
+// The page each test waits for under the shell: /me is the dashboard, unported pages show the placeholder.
+const DASHBOARD = ".admin-page.dash-page";
+const PLACEHOLDER = "[data-placeholder]";
+
+async function start(url: string, token: string, ready: string) {
   localStorage.setItem("ai_gateway_token", token);
   history.replaceState(null, "", url);
   const { bootstrap } = await import("../../../app/bootstrap");
   const { unmount } = await import("svelte");
   const app = bootstrap(document.getElementById("root")!);
-  // Profile loaded (the chip's initial is "?" before) and the lazy page rendered (placeholder or a ported page).
+  // Profile loaded (the chip's initial is "?" before) and the lazy page rendered (its own selector).
   await vi.waitFor(() => {
     expect(document.querySelector(".app-user-chip b")?.textContent).toMatch(/^[^?]$/);
-    expect(document.querySelector("[data-placeholder], .admin-page")).not.toBeNull();
+    expect(document.querySelector(ready)).not.toBeNull();
   });
   return () => unmount(app);
 }
@@ -52,8 +56,12 @@ afterEach(() => {
 });
 
 test("member: menu, active link, breadcrumb, profile chip, no admin link", async () => {
-  serve({ "/api/v1/me/profile": profile(), "/api/v1/me/config": config(true) });
-  const stop = await start("/me/billing", MEMBER_TOKEN);
+  serve({
+    "/api/v1/me/profile": profile(), "/api/v1/me/config": config(true),
+    "/api/v1/me/billing": { balance_usd: 10, demo_mode: false, topup_presets: [10], min_topup_usd: 10, max_topup_usd: 100, total_topup_usd: 10, total_spent_usd: 0, low_balance: false },
+    "/api/v1/me/billing/transactions": { total: 0, page: 1, page_size: 20, items: [] },
+  });
+  const stop = await start("/me/billing", MEMBER_TOKEN, ".admin-page .billing");
   await vi.waitFor(() => expect(navPaths()).toContain("/me/smart-routing"));
   expect(navPaths()).toEqual(["/me/chat", "/me", "/me/usage", "/me/models", "/me/billing", "/me/keys", "/me/guides", "/me/smart-routing", "/me/chat", "/me/profile", "/me/prompts", "/me/skills"]);
   const active = [...document.querySelectorAll('[aria-current="page"]')].map((a) => `${a.getAttribute("href")} ${a.className}`);
@@ -67,7 +75,7 @@ test("member: menu, active link, breadcrumb, profile chip, no admin link", async
 
 test("owner without smart routing: Company Management, no API keys, no Smart Routing", async () => {
   serve({ "/api/v1/me/profile": profile({ organization: { id: "o", name: "Acme", status: "active" } }), "/api/v1/me/config": config(false) });
-  const stop = await start("/me/company", MEMBER_TOKEN);
+  const stop = await start("/me/company", MEMBER_TOKEN, PLACEHOLDER);
   await vi.waitFor(() => expect(navPaths()).toContain("/me/company"));
   expect(navPaths()).not.toContain("/me/keys");
   expect(navPaths()).not.toContain("/me/smart-routing");
@@ -79,7 +87,7 @@ test("owner without smart routing: Company Management, no API keys, no Smart Rou
 test("platform admin: Back to admin only when VITE_ADMIN_PANEL_URL is set", async () => {
   vi.stubEnv("VITE_ADMIN_PANEL_URL", "https://admin.modexa.test/");
   serve({ "/api/v1/me/profile": profile({ customer_id: null, is_platform_admin: true }), "/api/v1/me/config": config(false) });
-  const stop = await start("/me", ADMIN_TOKEN);
+  const stop = await start("/me", ADMIN_TOKEN, DASHBOARD);
   expect($(".app-user-chip small")?.textContent).toBe("Admin");
   expect($("a.app-collapse-toggle")?.getAttribute("href")).toBe("https://admin.modexa.test/");
   expect($("a.app-collapse-toggle")?.textContent?.trim()).toBe("Back to admin");
@@ -89,21 +97,21 @@ test("platform admin: Back to admin only when VITE_ADMIN_PANEL_URL is set", asyn
 test("platform admin without VITE_ADMIN_PANEL_URL, member with it: no link", async () => {
   vi.stubEnv("VITE_ADMIN_PANEL_URL", "");
   serve({ "/api/v1/me/profile": profile({ customer_id: null, is_platform_admin: true }), "/api/v1/me/config": config(false) });
-  let stop = await start("/me", ADMIN_TOKEN);
+  let stop = await start("/me", ADMIN_TOKEN, DASHBOARD);
   expect($(".app-collapse-toggle")).toBeNull();
   stop();
   vi.resetModules();
   document.body.innerHTML = '<div id="root"></div>';
   vi.stubEnv("VITE_ADMIN_PANEL_URL", "https://admin.modexa.test/");
   serve({ "/api/v1/me/profile": profile(), "/api/v1/me/config": config(false) });
-  stop = await start("/me", MEMBER_TOKEN);
+  stop = await start("/me", MEMBER_TOKEN, DASHBOARD);
   expect($(".app-collapse-toggle")).toBeNull();
   stop();
 });
 
 test("collapse toggle is remembered; mobile menu opens and closes on Escape", async () => {
   serve({ "/api/v1/me/profile": profile(), "/api/v1/me/config": config(false) });
-  const stop = await start("/me", MEMBER_TOKEN);
+  const stop = await start("/me", MEMBER_TOKEN, DASHBOARD);
   $(".app-brand-collapse")!.click();
   await vi.waitFor(() => expect($(".app-sidebar")?.classList.contains("collapsed")).toBe(true));
   expect(localStorage.getItem("ai_gateway_sidebar_collapsed")).toBe("1");
@@ -119,7 +127,7 @@ test("collapse toggle is remembered; mobile menu opens and closes on Escape", as
 
 test("a profile reload (Task 19) refreshes the chip", async () => {
   serve({ "/api/v1/me/profile": profile(), "/api/v1/me/config": config(false) });
-  const stop = await start("/me", MEMBER_TOKEN);
+  const stop = await start("/me", MEMBER_TOKEN, DASHBOARD);
   serve({ "/api/v1/me/profile": profile({ name: "Nadia" }), "/api/v1/me/config": config(false) });
   const { reloadProfile } = await import("../index");
   await reloadProfile();
@@ -132,7 +140,7 @@ test("log out clears the token in both storages and goes to the login page", asy
   vi.doMock("../../../shared/data/browser", () => ({ goTo, reloadPage: vi.fn() }));
   serve({ "/api/v1/me/profile": profile(), "/api/v1/me/config": config(false) });
   sessionStorage.setItem("ai_gateway_token", MEMBER_TOKEN);
-  const stop = await start("/me", MEMBER_TOKEN);
+  const stop = await start("/me", MEMBER_TOKEN, DASHBOARD);
   $(".app-logout-button")!.click();
   expect(localStorage.getItem("ai_gateway_token")).toBeNull();
   expect(sessionStorage.getItem("ai_gateway_token")).toBeNull();
@@ -145,7 +153,7 @@ test("a token change in another tab reloads the page", async () => {
   const reloadPage = vi.fn();
   vi.doMock("../../../shared/data/browser", () => ({ goTo: vi.fn(), reloadPage }));
   serve({ "/api/v1/me/profile": profile(), "/api/v1/me/config": config(false) });
-  const stop = await start("/me", MEMBER_TOKEN);
+  const stop = await start("/me", MEMBER_TOKEN, DASHBOARD);
   window.dispatchEvent(new StorageEvent("storage", { key: "ai_gateway_lang", oldValue: "en", newValue: "id" }));
   expect(reloadPage).not.toHaveBeenCalled();
   window.dispatchEvent(new StorageEvent("storage", { key: "ai_gateway_token", oldValue: MEMBER_TOKEN, newValue: null }));

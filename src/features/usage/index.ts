@@ -10,3 +10,4 @@ export { default as Trend } from "./ui/Trend.svelte";
 export { elementWidth } from "./ui/elementWidth";
 export { colorFor, formatters, type Formatters, type Slice } from "./domain/usage";
 export { createUsageRange, type UsageRange } from "./application/usageRange.svelte";
+export { createUsage } from "./application/usageResources.svelte";

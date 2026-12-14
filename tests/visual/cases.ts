@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { apiError } from './mockApi.ts'
 import type { Fixtures } from './mockApi.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
+import { dashboardEmptyBalance, dashboardMember, dashboardNoUsage, dashboardOwner } from './dashboardFixtures.ts'
 import { lowBilling, memberBilling, ownerBilling } from './billingFixtures.ts'
 import { logsData, logsFilteredData, logsPage, performanceFull, providersFull, usageData, usageEmpty, usageFull, usageTabData, usageUnavailable } from './usageFixtures.ts'
 
@@ -38,6 +39,11 @@ const SHELL_PAGE_DATA: Fixtures = {
   'GET /api/v1/me/keys': pageDown,
   'GET /api/v1/me/logs': pageDown,
   'GET /api/v1/me/usage': pageDown,
+}
+
+// The account cards load separately from the usage data that `ready` waits for.
+const dashCardsFilled = async (page: Page) => {
+  for (const v of await page.locator('.dash-kpis .overview-kpi-value').all()) await expect(v).not.toHaveText('-')
 }
 
 export const cases: VisualCase[] = [
@@ -148,6 +154,11 @@ export const cases: VisualCase[] = [
       await page.locator('.billing .admin-table tbody tr td:has-text("REF-1020")').waitFor()
     },
   },
+  // Dashboard (/me): account cards, usage of the range, shortcuts. `act` waits until every card has its value.
+  { name: 'dashboard-member', path: '/me', persona: 'member', ready: '.dash-page .usage-grid-2 .usage-donut-ring', full: true, overrides: dashboardMember, act: dashCardsFilled },
+  { name: 'dashboard-owner', path: '/me', persona: 'owner', ready: '.dash-page .usage-grid-2 .usage-donut-ring', full: true, overrides: dashboardOwner, act: dashCardsFilled },
+  { name: 'dashboard-empty-balance', path: '/me', persona: 'member', ready: '.dash-page .user-balance-banner ~ .usage-grid-2 .usage-donut-ring', overrides: dashboardEmptyBalance, act: dashCardsFilled },
+  { name: 'dashboard-no-usage', path: '/me', persona: 'member', ready: '.dash-page .user-empty h2', overrides: dashboardNoUsage, act: dashCardsFilled },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }

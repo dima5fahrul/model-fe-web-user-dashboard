@@ -17,7 +17,7 @@ export const routes = {
     layout: AppLayout,
     hooks: { beforeLoad: requireAuth },
     "/": { hooks: { beforeLoad: redirectToMe }, "/": Placeholder },
-    "/me": page,
+    "/me": () => import("../features/dashboard/ui/DashboardPage.svelte"),
     "/me/usage": () => import("../features/usage/ui/UsagePage.svelte"),
     // Same page as /me/usage, opened on the Logs tab (usageTab() reads the path).
     "/me/logs": () => import("../features/usage/ui/UsagePage.svelte"),

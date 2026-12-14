@@ -1,0 +1,49 @@
+stages:
+  - test
+  - build
+
+variables:
+  IMAGE: $CI_REGISTRY_IMAGE
+
+test:
+  stage: test
+  image: node:22-alpine
+  script:
+    - npm ci
+    - npm run lint
+    - npm test
+    - npm run build
+    - npm run perf:budget
+
+# Every route of the production build in Chromium, API mocked (tests/visual/routes.smoke.ts).
+# Served by `vite preview --base /app/` here; scripts/deep-link-check.sh covers nginx itself.
+# The visual parity job (npm run test:visual) is not run in CI: it needs a checkout of the React
+# prototype (../dashboard) next to this repo. Run it locally, see README.md.
+smoke:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.66.0-noble
+  script:
+    - npm ci
+    - npm run build
+    - SMOKE_PREVIEW=1 npm run test:smoke
+
+build:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    # VITE_* are read at build time; set them as CI/CD variables (empty = link hidden, same-origin API).
+    - >
+      docker build
+      --build-arg VITE_ADMIN_PANEL_URL="$VITE_ADMIN_PANEL_URL"
+      --build-arg VITE_API_URL="$VITE_API_URL"
+      -t "$IMAGE:$CI_COMMIT_SHORT_SHA" -t "$IMAGE:latest" .
+    - docker push "$IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$IMAGE:latest"

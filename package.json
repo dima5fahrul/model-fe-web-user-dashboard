@@ -9,7 +9,9 @@
     "lint": "oxlint && depcruise src && tsc -p tests/visual/tsconfig.json",
     "test": "vitest run",
     "test:visual": "playwright test -c tests/visual",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "perf:budget": "node scripts/perf-budget.mjs",
+    "test:smoke": "playwright test -c tests/visual/smoke.config.ts"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",

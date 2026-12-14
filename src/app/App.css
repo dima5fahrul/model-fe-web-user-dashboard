@@ -1,0 +1,23 @@
+.module-phase-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.64rem;
+  font-weight: 680;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  padding: 0.34rem 0.7rem;
+  border-radius: 999px;
+  margin-bottom: 1rem;
+}
+
+.module-phase-tag::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  content: "";
+}

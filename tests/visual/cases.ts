@@ -19,6 +19,21 @@ export interface VisualCase {
   mask?: string[]
   /** true: run the portal built with VITE_ADMIN_PANEL_URL="/" (port 5175) instead of without it (5174). */
   adminPanelUrl?: boolean
+  /** Viewport width when not `full` (default 1440). */
+  width?: number
+}
+
+const SHELL_MASK = ['main.app-content']
+// Profile chip filled in, and the page under it past its lazy-load fallback: in the prototype the
+// page chunk brings user.css, which styles the chip, so a screenshot before it would differ.
+const shellReady = (name: string) => `#root:has(main.app-content > :not([role="status"])) .app-user-chip:has-text("${name}")`
+// The prototype's page under the shell still loads its data; it is masked, so an error state will do.
+const pageDown = apiError(503, 'SERVICE_UNAVAILABLE')
+const SHELL_PAGE_DATA: Fixtures = {
+  'GET /api/v1/me/billing': pageDown,
+  'GET /api/v1/me/keys': pageDown,
+  'GET /api/v1/me/logs': pageDown,
+  'GET /api/v1/me/usage': pageDown,
 }
 
 export const cases: VisualCase[] = [
@@ -42,12 +57,36 @@ export const cases: VisualCase[] = [
     },
   },
   { name: 'register-verify', path: '/register#verify=abc', persona: 'anon', ready: 'input[autocomplete="new-password"]' },
+  // Shell (AppLayout). Pages are not ported yet, so the page area is masked; ready waits for the profile chip.
+  { name: 'shell-member', path: '/me', persona: 'member', ready: shellReady('Mina Member'), full: true, mask: SHELL_MASK, overrides: SHELL_PAGE_DATA },
+  { name: 'shell-owner', path: '/me/usage', persona: 'owner', ready: shellReady('Oscar Owner'), mask: SHELL_MASK, overrides: SHELL_PAGE_DATA },
+  { name: 'shell-admin-link', path: '/me/profile', persona: 'admin', ready: shellReady('Ayu Admin'), mask: SHELL_MASK, overrides: SHELL_PAGE_DATA, adminPanelUrl: true },
+  {
+    name: 'shell-admin-nolink', path: '/me', persona: 'admin', ready: shellReady('Ayu Admin'), mask: SHELL_MASK, overrides: SHELL_PAGE_DATA,
+    // The prototype always links back for a platform admin; the portal hides it without VITE_ADMIN_PANEL_URL.
+    act: async (page) => { await page.locator('.app-collapse-toggle').evaluateAll((els) => els.forEach((el) => el.remove())) },
+  },
+  {
+    name: 'shell-collapsed', path: '/me', persona: 'member', ready: shellReady('Mina Member'), mask: SHELL_MASK, overrides: SHELL_PAGE_DATA,
+    act: async (page) => {
+      await page.click('.app-brand-collapse')
+      await page.locator('.app-sidebar.collapsed').waitFor()
+    },
+  },
+  {
+    name: 'shell-mobile-open', path: '/me', persona: 'member', ready: shellReady('Mina Member'), mask: SHELL_MASK, overrides: SHELL_PAGE_DATA, width: 390,
+    act: async (page) => {
+      await page.click('.app-menu-toggle')
+      await page.locator('.app-sidebar.open').waitFor()
+      await page.locator('.app-sidebar-close:focus').waitFor()
+    },
+  },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }
 
 export function variants(c: VisualCase): Variant[] {
-  if (!c.full) return [{ width: 1440, theme: 'light', lang: 'id' }]
+  if (!c.full) return [{ width: c.width ?? 1440, theme: 'light', lang: 'id' }]
   const out: Variant[] = []
   for (const width of [1440, 390]) for (const theme of ['light', 'dark'] as const) for (const lang of ['id', 'en'] as const) out.push({ width, theme, lang })
   return out

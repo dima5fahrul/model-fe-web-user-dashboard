@@ -1,0 +1,4 @@
+{
+  "GET /api/v1/me/profile": { "id": "usr_member", "email": "member@acme.test", "name": "Mina Member", "customer_id": "cus_acme", "customer_name": "Acme Corp", "is_platform_admin": false, "organization": null },
+  "GET /api/v1/me/config": { "gateway_base_url": "https://gateway.modexa.test", "smart_routing_module": true, "smart_routing": true }
+}

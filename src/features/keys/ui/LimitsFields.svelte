@@ -7,10 +7,10 @@
   import type { LimitsDraft } from "../domain/limits";
   import LimitRow from "./LimitRow.svelte";
   import ModelChecklist from "./ModelChecklist.svelte";
-  import "./smart.css";
+  import "../../../shared/ui/styles/smart.css";
 
-  // modelsPath: whose models the key may be limited to (a company key uses the company's list).
-  let { value, onChange, edit, hideExpiry, modelsPath = "/api/v1/me/models" }: {
+  // modelsPath: whose models the key may be limited to (a company key uses the company's list; default: the user's).
+  let { value, onChange, edit, hideExpiry, modelsPath }: {
     value: LimitsDraft; onChange: (v: LimitsDraft) => void; edit?: MeKey; hideExpiry?: boolean; modelsPath?: string;
   } = $props();
   const uid = $props.id();

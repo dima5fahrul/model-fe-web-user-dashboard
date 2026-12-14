@@ -10,7 +10,8 @@ export const createKeys = (): ApiResource<MeKey[]> => createApiResource<MeKey[]>
 export const createConfig = (): ApiResource<MeConfig> => createApiResource<MeConfig>(() => CONFIG_PATH);
 export const createProfile = (): ApiResource<MeProfile> => createApiResource<MeProfile>(() => PROFILE_PATH);
 // modelsPath: whose models a key may be limited to (a company key uses the company's list).
-export const createModelList = (path: () => string = () => MODELS_PATH): ApiResource<MeModel[]> => createApiResource<MeModel[]>(path);
+export const createModelList = (path: () => string | undefined = () => undefined): ApiResource<MeModel[]> =>
+  createApiResource<MeModel[]>(() => path() ?? MODELS_PATH);
 
 // The draft's first problem in the current language, or null (P:useLimitsCheck).
 export function checkLimits(d: LimitsDraft): string | null {

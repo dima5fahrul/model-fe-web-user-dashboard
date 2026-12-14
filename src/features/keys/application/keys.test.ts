@@ -29,7 +29,21 @@ describe("keys actions", () => {
   it("creates with the trimmed name (or none) and the limits, returning the secret", async () => {
     repo.postKey.mockResolvedValue({ key: "secret" });
     expect(await createKey("  ", emptyLimits)).toEqual({ ok: true, value: "secret" });
-    expect(repo.postKey).toHaveBeenCalledWith(expect.objectContaining({ name: undefined, expires_in: "never", quota_usd: null }));
+    expect(repo.postKey.mock.calls[0]).toEqual([{
+      name: undefined, expires_in: "never", quota_usd: null, rpm_limit: null, credit_threshold_pct: null, tpm_limit: null, allowed_models: [], ip_allowlist: [],
+    }]);
+  });
+
+  it("sends every limit that is switched on", async () => {
+    repo.postKey.mockResolvedValue({ key: "secret" });
+    await createKey(" CI ", {
+      ...emptyLimits, expiry: "30d", limitsOn: true, quotaOn: true, quota: "50", thrOn: true, thr: "80",
+      rpmOn: true, rpm: "1200", tpmOn: false, tpm: "9", modelsOn: true, models: ["m1"], ips: "10.0.0.1, 10.0.0.2",
+    });
+    expect(repo.postKey.mock.calls[0]).toEqual([{
+      name: "CI", expires_in: "30d", quota_usd: 50, rpm_limit: 1200, credit_threshold_pct: 80, tpm_limit: null,
+      allowed_models: ["m1"], ip_allowlist: ["10.0.0.1", "10.0.0.2"],
+    }]);
   });
 
   it("shows a revoke at once and reloads after success", async () => {

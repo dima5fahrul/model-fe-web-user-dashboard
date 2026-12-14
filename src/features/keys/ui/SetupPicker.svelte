@@ -4,7 +4,7 @@
   import Select from "../../../shared/ui/Select.svelte";
   import type { SetupState } from "../application/setupState.svelte";
   import TierRows from "./TierRows.svelte";
-  import "./smart.css";
+  import "../../../shared/ui/styles/smart.css";
 
   // Model setup of a smart key: a preset or one model per tier.
   let { s, classes, tiers, chatModels, name, hint }: { s: SetupState; classes: MeSmartClass[]; tiers: MeSmartTier[]; chatModels: MeModel[]; name: string; hint?: boolean } = $props();

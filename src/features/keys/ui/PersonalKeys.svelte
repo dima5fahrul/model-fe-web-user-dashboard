@@ -12,7 +12,7 @@
   import { checkLimits, createConfig, createKey, createKeys, removeKey, revokeKey } from "../application/keys.svelte";
   import { creditWarning, emptyLimits, keyState, type LimitsDraft } from "../domain/limits";
   import LimitsFields from "./LimitsFields.svelte";
-  import "./smart.css";
+  import "../../../shared/ui/styles/smart.css";
 
   const f = $derived(formatters(locale.intlLocale));
   const keys = createKeys();

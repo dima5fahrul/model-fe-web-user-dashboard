@@ -3,6 +3,7 @@ import { apiError } from './mockApi.ts'
 import type { Fixtures } from './mockApi.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
 import { dashboardEmptyBalance, dashboardMember, dashboardNoUsage, dashboardOwner } from './dashboardFixtures.ts'
+import { modelsData } from './modelsFixtures.ts'
 import { lowBilling, memberBilling, ownerBilling } from './billingFixtures.ts'
 import { logsData, logsFilteredData, logsPage, performanceFull, providersFull, usageData, usageEmpty, usageFull, usageTabData, usageUnavailable } from './usageFixtures.ts'
 
@@ -159,6 +160,22 @@ export const cases: VisualCase[] = [
   { name: 'dashboard-owner', path: '/me', persona: 'owner', ready: '.dash-page .usage-grid-2 .usage-donut-ring', full: true, overrides: dashboardOwner, act: dashCardsFilled },
   { name: 'dashboard-empty-balance', path: '/me', persona: 'member', ready: '.dash-page .user-balance-banner ~ .usage-grid-2 .usage-donut-ring', overrides: dashboardEmptyBalance, act: dashCardsFilled },
   { name: 'dashboard-no-usage', path: '/me', persona: 'member', ready: '.dash-page .user-empty h2', overrides: dashboardNoUsage, act: dashCardsFilled },
+  // Models & pricing: the catalog, a search, and the second page.
+  { name: 'models', path: '/me/models', persona: 'member', ready: '.user-model-grid .user-model-card', full: true, overrides: modelsData },
+  {
+    name: 'models-search', path: '/me/models', persona: 'member', ready: '.user-model-grid .user-model-card', overrides: modelsData,
+    act: async (page) => {
+      await page.fill('.user-toolbar input[type="search"]', '  GPT ')
+      await expect(page.locator('.user-model-card')).toHaveCount(4)
+    },
+  },
+  {
+    name: 'models-page2', path: '/me/models', persona: 'member', ready: '.user-model-grid .user-model-card', overrides: modelsData,
+    act: async (page) => {
+      await page.click('.pager .pager-btn:last-child')
+      await expect(page.locator('.user-model-card')).toHaveCount(8)
+    },
+  },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }

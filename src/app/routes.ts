@@ -21,7 +21,7 @@ export const routes = {
     "/me/usage": () => import("../features/usage/ui/UsagePage.svelte"),
     // Same page as /me/usage, opened on the Logs tab (usageTab() reads the path).
     "/me/logs": () => import("../features/usage/ui/UsagePage.svelte"),
-    "/me/models": page,
+    "/me/models": () => import("../features/models/ui/ModelsPage.svelte"),
     "/me/billing": () => import("../features/billing/ui/BillingPage.svelte"),
     "/me/keys": page,
     "/me/guides": page,

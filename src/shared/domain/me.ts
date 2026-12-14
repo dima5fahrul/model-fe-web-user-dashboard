@@ -76,6 +76,10 @@ export interface MeSummary {
 // smart_routing_module: the gateway has the Smart Routing module on (the CMS shows its menu).
 // smart_routing: the admin also switched it on, so users can create smart keys and use model "auto".
 export interface MeConfig { gateway_base_url: string; smart_routing_module: boolean; smart_routing: boolean }
+export interface MeSmartTier { id: string; name: string; rank: number; description: string; phrase_count: number }
+export interface MeSmartEntry { tier_id: string; model_id: string; external_model_id: string; display_name: string; granted: boolean }
+export interface MeSmartClass { id: string; name: string; description: string; is_default: boolean; entries: MeSmartEntry[] }
+export interface MeSmart { available: boolean; tiers: MeSmartTier[]; classes: MeSmartClass[]; default_class_id: string | null }
 // "$5.00" or "2.5M tokens"; the period is shown separately.
 export function formatLimit(b: MeBudget, locale: string): string {
   return b.limit_type === "cost"

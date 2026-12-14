@@ -1,12 +1,11 @@
 <script lang="ts">
-  import { searchParams } from "sv-router";
   import { ownedCompany } from "../../../shared/domain/me";
   import { locale } from "../../../shared/i18n/locale.svelte";
   import { navigate } from "../../../shared/routing/router";
   import { searchParam } from "../../../shared/routing/searchParam.svelte";
   import SegmentedTabs from "../../../shared/ui/SegmentedTabs.svelte";
   import Async from "../../../shared/ui/Async.svelte";
-  import { createOverview, createProfile, orgBase, tabFrom, TABS, type Tab } from "../application/company.svelte";
+  import { createOverview, createProfile, orgBase, tabFrom, tabSearch, TABS, type Tab } from "../application/company.svelte";
   import CompanyKeysTab from "./CompanyKeysTab.svelte";
   import HierarchyTab from "./HierarchyTab.svelte";
   import { usdFormat } from "./usd";
@@ -27,10 +26,9 @@
   $effect(() => {
     if (toBilling) navigate("/me/billing", { replace: true });
   });
-  // Like the prototype's setParams: a new history entry, only ?tab= kept.
+  // Like the prototype's setParams: a new history entry whose query is only ?tab= (other parameters dropped).
   function setTab(t: Tab) {
-    if (t === "structure") searchParams.delete("tab");
-    else searchParams.set("tab", t);
+    void navigate("/me/company", { search: tabSearch(t) });
   }
 </script>
 

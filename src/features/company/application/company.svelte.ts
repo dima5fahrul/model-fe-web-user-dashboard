@@ -19,6 +19,8 @@ export const createOrgKeys = (base: () => string): ApiResource<OrgKey[]> => crea
 export const TABS = ["structure", "keys", "overview"] as const;
 export type Tab = (typeof TABS)[number];
 export const tabFrom = (raw: string | null): Tab => TABS.find((t) => t === raw) ?? "structure";
+// Query string of a tab (P:setParams(t === "structure" ? {} : { tab: t })): any other parameter is dropped.
+export const tabSearch = (t: Tab): { tab?: Tab } => (t === "structure" ? {} : { tab: t });
 
 export type Outcome<T> = { ok: true; value: T } | { ok: false; error: string };
 

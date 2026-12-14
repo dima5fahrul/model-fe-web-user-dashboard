@@ -3,13 +3,15 @@ import { redirectToMe, requireAuth } from "../shared/routing/guards";
 import Placeholder from "./Placeholder.svelte";
 import ShellPlaceholder from "./ShellPlaceholder.svelte";
 
-// Login and register stay in the entry bundle so first paint needs no extra request.
-// Every /me page is its own chunk, fetched when its route is first opened.
+// Every page is its own chunk, fetched when its route is first opened. Pages are imported only
+// here and only as `() => import(...)`: sv-router treats a route as lazy only when the function
+// source contains `() => import(`, and a page also imported eagerly gets inlined so the route renders
+// nothing (enforced by the "pages-only-lazy-from-routes" depcruise rule).
 const page = () => import("./PagePlaceholder.svelte");
 
 export const routes = {
-  "/login": Placeholder,
-  "/register": Placeholder,
+  "/login": () => import("../features/auth/ui/LoginPage.svelte"),
+  "/register": () => import("../features/auth/ui/RegisterPage.svelte"),
   "/": {
     layout: ShellPlaceholder,
     hooks: { beforeLoad: requireAuth },

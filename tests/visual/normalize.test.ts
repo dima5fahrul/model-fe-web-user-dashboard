@@ -31,6 +31,19 @@ describe('normalizeRoot', () => {
     expect(norm('<input value="a" checked><option selected>o</option>')).toBe(norm('<input><option>o</option>'))
   })
 
+  it('merges adjacent text nodes, also across a comment', () => {
+    const react = document.createElement('div')
+    react.id = 'root'
+    react.append('Kata sandi', ' *')
+    expect(normalizeRoot(react)).toBe(norm('Kata sandi *'))
+    expect(norm('Kata sandi<!----> *')).toBe(norm('Kata sandi *'))
+  })
+
+  it('drops React Router data-discover and an empty class', () => {
+    expect(norm('<a data-discover="true" href="/x">x</a><button class="">b</button>')).toBe(norm('<a href="/x">x</a><button>b</button>'))
+    expect(norm('<button class="a">b</button>')).not.toBe(norm('<button>b</button>'))
+  })
+
   it('maps React and Svelte generated ids to the same names, including references', () => {
     const react = '<label for="«r0»">L</label><input id="«r0»"><div aria-controls="radix-«r1»-content"></div><ul id="radix-«r1»-content"></ul>'
     const svelte = '<label for="c3">L</label><input id="c3"><div aria-controls="radix-c7-content"></div><ul id="radix-c7-content"></ul>'

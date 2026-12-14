@@ -20,7 +20,7 @@ test('unauthenticated /me ends on the /login page', async () => {
   const app = bootstrap(document.getElementById('root')!)
   await vi.waitFor(() => {
     expect(location.pathname).toBe('/login')
-    expect(document.querySelector('[data-placeholder="/login"]')).not.toBeNull()
+    expect(document.querySelector('form.login-form')).not.toBeNull()
   })
   unmount(app)
 })

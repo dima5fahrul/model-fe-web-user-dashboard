@@ -12,7 +12,7 @@
   import CompanyVerifyFields from "./CompanyVerifyFields.svelte";
   import AuthStory from "./AuthStory.svelte";
   import "../../../shared/ui/styles/admin.css";
-  import "./LoginPage.css";
+  import "../../../shared/ui/styles/LoginPage.css";
 
   // Raw query string: sv-router's searchParams coerces numeric values, and a token must stay a string.
   const query = new URLSearchParams(window.location.search);

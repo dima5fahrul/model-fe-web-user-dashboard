@@ -6,9 +6,6 @@
   import { createUsageRange } from "../application/usageRange.svelte";
   import { createFilterOptions } from "../application/usageResources.svelte";
   import { filterQuery, USAGE_TABS, usageTab, type UsageFilters, type UsageTabId } from "../domain/usage";
-  // The prototype's entry bundle carries admin.css (LoginPage is imported eagerly there) ahead of the
-  // page CSS; the portal loads the login page lazily, so the page brings it, first.
-  import "../../../shared/ui/styles/admin.css";
   import RangeBar from "./RangeBar.svelte";
   import FilterBar from "./FilterBar.svelte";
   import UsageTab from "./UsageTab.svelte";

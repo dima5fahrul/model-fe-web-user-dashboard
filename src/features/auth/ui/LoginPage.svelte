@@ -7,7 +7,7 @@
   import { errorCode, signIn } from "../application/auth";
   import AuthStory from "./AuthStory.svelte";
   import "../../../shared/ui/styles/admin.css";
-  import "./LoginPage.css";
+  import "../../../shared/ui/styles/LoginPage.css";
 
   // The register page hands over the activated email through the history state.
   let email = $state((route.state as { email?: string } | null)?.email ?? "");

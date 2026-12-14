@@ -129,13 +129,17 @@ Aturan dependensi (ui tidak mengimpor `data/` langsung, `domain/` tidak mengimpo
 ## 9. Admin platform yang login di portal ini
 
 Di prototype, admin platform (token tanpa `customer_id`) diarahkan ke CMS di `/`, dan ada tautan "Back to admin" / "Open user dashboard (preview)" di footer sidebar. Halaman admin tidak ada di repo ini. Keputusan saya:
-- Variabel env `VITE_ADMIN_PANEL_URL` (opsional). Kalau diisi, admin platform yang login diarahkan ke URL itu, dan tautan "Back to admin" di footer sidebar menuju ke sana.
+- Variabel env `VITE_ADMIN_PANEL_URL` (opsional): URL admin panel untuk tautan "Back to admin" di footer sidebar.
 - Kalau kosong, admin tetap di `/me` (mode pratinjau, sama seperti prototype saat membuka `/me`) dan tautan "Back to admin" disembunyikan.
-- Redirect hanya terjadi di alur login. Admin yang sudah login dan membuka `/me/*` langsung tetap boleh melihat pratinjau, sama seperti prototype. Guard rute hanya mengecek ada tidaknya token.
+- Redirect setelah login: semua akun ke `/me`. Guard rute hanya mengecek ada tidaknya token.
 - Fixture tes visual untuk profil admin platform cukup mencakup shell `/me` dengan tautan "Back to admin" tampil dan tersembunyi.
 - `/` dan rute yang tidak dikenal diarahkan ke `/me` (atau `/login` kalau belum login).
 
-**Hosting (rekomendasi, menunggu konfirmasi user):** portal ini menggantikan prototype di origin yang sama (`modexa.linkit360.ai/app`), dan admin panel nanti juga di origin yang sama (misalnya `/admin`). Dengan begitu token, tema, dan bahasa terbagi otomatis lewat `localStorage`, dan admin cukup login sekali. Kalau admin panel ternyata di domain terpisah, perlu desain serah-terima token tambahan, dan itu di luar cakupan dokumen ini.
+**Hosting (diputuskan user):** portal ini menggantikan prototype di origin yang sama (`modexa.linkit360.ai/app`), sehingga token, tema, dan bahasa user lama tetap terbaca. **Admin panel berada di domain terpisah.** Akibatnya (keputusan saya, menyesuaikan pilihan itu):
+- Tidak ada serah-terima token antar domain. Token di URL bocor ke riwayat browser, dan pertukaran kode sekali pakai butuh endpoint gateway baru (melanggar goal 4).
+- Karena itu admin platform yang login di portal ini **tidak** diarahkan otomatis setelah login (itu memaksa login dua kali berturut-turut). Admin tetap di `/me` (pratinjau, sama seperti prototype), dan tautan "Back to admin" di footer sidebar membuka `VITE_ADMIN_PANEL_URL`, tempat admin login sendiri. Kalau env kosong, tautan disembunyikan.
+- Logout di portal tidak me-logout admin panel, begitu juga sebaliknya. Tema dan bahasa tidak terbagi dengan admin panel.
+- Event `storage` lintas tab hanya berlaku di antara tab portal ini.
 
 ## 10. Verifikasi
 

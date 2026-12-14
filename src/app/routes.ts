@@ -8,8 +8,6 @@ import Placeholder from "./Placeholder.svelte";
 // source contains `() => import(`, and a page also imported eagerly gets inlined so the route renders
 // nothing (enforced by the "pages-only-lazy-from-routes" depcruise rule). The shell (AppLayout) stays
 // in the entry bundle like in the prototype, so a signed-in first paint needs no extra request.
-const page = () => import("./PagePlaceholder.svelte");
-
 export const routes = {
   "/login": () => import("../features/auth/ui/LoginPage.svelte"),
   "/register": () => import("../features/auth/ui/RegisterPage.svelte"),
@@ -29,8 +27,9 @@ export const routes = {
     "/me/chat": () => import("../features/playground/ui/PlaygroundPage.svelte"),
     "/me/profile": () => import("../features/profile/ui/ProfilePage.svelte"),
     "/me/company": () => import("../features/company/ui/CompanyPage.svelte"),
-    "/me/prompts": page,
-    "/me/skills": page,
+    // One page for both libraries; it reads prompts or skills from the path (libraryKind()).
+    "/me/prompts": () => import("../features/library/ui/LibraryPage.svelte"),
+    "/me/skills": () => import("../features/library/ui/LibraryPage.svelte"),
     // Unknown paths sit inside the guarded group so a visitor without a token lands on /login.
     // sv-router accepts a nested group under a catch-all at runtime; its types only allow components.
     "*": { hooks: { beforeLoad: redirectToMe }, "/": Placeholder } as unknown as typeof Placeholder,

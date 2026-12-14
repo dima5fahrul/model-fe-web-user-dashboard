@@ -10,6 +10,7 @@ import { playgroundData, playgroundReply, REPLY } from './playgroundFixtures.ts'
 import { keysCreated, keysData, keysEmptyBalance } from './keysFixtures.ts'
 import { smartCreated, smartDisabled, smartFull, smartStatsDown } from './smartFixtures.ts'
 import { companyData } from './companyFixtures.ts'
+import { promptsData, skillsData, skillsEmpty } from './libraryFixtures.ts'
 import { lowBilling, memberBilling, ownerBilling } from './billingFixtures.ts'
 import { logsData, logsFilteredData, logsPage, performanceFull, providersFull, usageData, usageEmpty, usageFull, usageTabData, usageUnavailable } from './usageFixtures.ts'
 
@@ -384,6 +385,18 @@ export const cases: VisualCase[] = [
       await expect(page.locator('.org-tabs-row button[aria-pressed="true"]')).toHaveText(/API/)
     },
   },
+  // Prompts and skills libraries: the card grids (prompts span two pages), a prompt opened with its
+  // versions and source, and a library with nothing published.
+  { name: 'prompts', path: '/me/prompts', persona: 'member', ready: '.library-grid .library-card', full: true, overrides: promptsData },
+  {
+    name: 'prompts-detail', path: '/me/prompts', persona: 'member', ready: '.library-grid .library-card', overrides: promptsData,
+    act: async (page) => {
+      await page.locator('.library-card').first().click()
+      await page.locator('dialog[open] .library-source').waitFor()
+    },
+  },
+  { name: 'skills', path: '/me/skills', persona: 'member', ready: '.library-grid .library-card', full: true, overrides: skillsData },
+  { name: 'skills-empty', path: '/me/skills', persona: 'member', ready: '.user-note:has-text("Belum ada skill")', overrides: skillsEmpty },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }

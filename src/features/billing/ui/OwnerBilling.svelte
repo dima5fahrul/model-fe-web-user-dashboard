@@ -3,7 +3,7 @@
   import Async from "../../../shared/ui/Async.svelte";
   import { createOrgOverview, orgBase } from "../application/billing.svelte";
   import CompanyBillingTab from "./CompanyBillingTab.svelte";
-  import "./org.css";
+  import "../../../shared/ui/styles/org.css";
 
   // "Billing & top up" for a company owner: the company wallet, shown nowhere else for editing.
   let { orgId }: { orgId: string } = $props();

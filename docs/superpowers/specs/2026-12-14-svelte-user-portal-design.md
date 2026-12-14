@@ -66,7 +66,7 @@ Risiko: masih versi 0.x. Mitigasi: semua pemakaian router dibungkus di `src/shar
 Pembagian:
 - **State lokal komponen** (form, modal terbuka, input): `$state` / `$derived` di komponen.
 - **State global klien** (session/token, tema, bahasa, sidebar collapse): class atau objek ber-runes di file `.svelte.ts`, satu per concern, dengan adapter storage di layer infrastructure.
-- **State server** (profile, config, usage, keys, billing, dan seterusnya): `@tanstack/svelte-query` v6. Semantik cache disamakan dengan prototype: data bersama (path yang cocok dengan `SHARED_PATHS`: `/api/v1/me/{config,profile,models,billing,summary,smart-routing}`) dipakai ulang selama 15 detik (`SHARED_TTL_MS`), request yang sama digabung, dan **setiap mutasi yang berhasil meng-invalidate semua query** (lewat `MutationCache.onSuccess`), sama seperti `resetApiCache()`. Ganti token (login/logout) mengosongkan seluruh cache.
+- **State server** (profile, config, usage, keys, billing, dan seterusnya): `@tanstack/svelte-query` v6. Semantik cache disamakan dengan prototype: data bersama (path yang cocok dengan `SHARED_PATHS`: `/api/v1/me/{config,profile,models,billing,summary,smart-routing}`) dipakai ulang selama 15 detik (`SHARED_TTL_MS`), request yang sama digabung, dan **setiap mutasi, berhasil maupun gagal, menandai semua query basi** (sama seperti `resetApiCache()` di blok `finally` prototype). Query yang sedang tampil tidak di-refetch otomatis; data baru diambil saat halaman memanggil reload atau saat query dipasang ulang, sama seperti prototype. Ganti token (login/logout) mengosongkan seluruh cache.
 
 ## 6. Arsitektur
 

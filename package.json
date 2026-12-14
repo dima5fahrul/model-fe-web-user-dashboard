@@ -1,0 +1,39 @@
+{
+  "name": "modexa-fe-web-user-dashboard",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "svelte-check && vite build",
+    "lint": "oxlint && depcruise src",
+    "test": "vitest run",
+    "test:visual": "playwright test -c tests/visual",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tanstack/svelte-query": "^6.4.10",
+    "sv-router": "^0.20.0",
+    "web-vitals": "^6.2.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@testing-library/svelte": "^5.4.2",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/node": "^24.19.5",
+    "@types/pixelmatch": "^5.2.6",
+    "@types/pngjs": "^6.0.5",
+    "dependency-cruiser": "^18.9.1",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.97.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.2",
+    "vite-plugin-compression2": "^2.5.4",
+    "vitest": "^5.1.2"
+  }
+}

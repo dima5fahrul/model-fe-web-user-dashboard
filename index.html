@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/modexa-mark.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#3d6181" />
+    <meta name="description" content="Modexa AI is one gateway for routing, governing, and tracking AI model usage." />
+    <title>Modexa AI</title>
+    <script>
+      // Apply the saved theme before first paint so a refresh in dark mode does not flash light.
+      try { if (localStorage.getItem("ai_gateway_theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/app/main.ts"></script>
+  </body>
+</html>

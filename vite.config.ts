@@ -1,0 +1,33 @@
+import { svelte } from '@sveltejs/vite-plugin-svelte'
+import { defineConfig } from 'vite'
+import { compression } from 'vite-plugin-compression2'
+
+// base is '/app/' in production because the dashboard deploys at
+// modexa.linkit360.ai/app. Dev stays at '/' on port 5174 so it can run
+// next to the React prototype on 5173.
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/app/' : '/',
+  // Precompressed .gz/.br next to every text asset: nginx serves them with gzip_static (and brotli_static where available).
+  plugins: [svelte(), ...(command === 'build' ? [compression({ algorithms: ['gzip', 'brotliCompress'], exclude: [/\.(png|jpe?g|webp|avif|woff2?)$/i], threshold: 1024 })] : [])],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Long-cache vendor chunk: it changes far less often than app code.
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-svelte', test: /node_modules[\\/](svelte|sv-router|@tanstack)[\\/]/, priority: 20 },
+          ],
+        },
+      },
+    },
+  },
+  server: {
+    port: 5174,
+    strictPort: true,
+    proxy: {
+      '/api': 'http://localhost:8080',
+      // OpenAI-compatible inference endpoint, so the base URL shown in the integration guides works locally.
+      '/v1': 'http://localhost:8080',
+    },
+  },
+}))

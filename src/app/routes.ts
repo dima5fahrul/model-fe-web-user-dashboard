@@ -23,7 +23,7 @@ export const routes = {
     "/me/logs": () => import("../features/usage/ui/UsagePage.svelte"),
     "/me/models": () => import("../features/models/ui/ModelsPage.svelte"),
     "/me/billing": () => import("../features/billing/ui/BillingPage.svelte"),
-    "/me/keys": page,
+    "/me/keys": () => import("../features/keys/ui/KeysPage.svelte"),
     "/me/guides": page,
     "/me/smart-routing": page,
     "/me/chat": page,

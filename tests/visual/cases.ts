@@ -4,6 +4,7 @@ import type { Fixtures } from './mockApi.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
 import { dashboardEmptyBalance, dashboardMember, dashboardNoUsage, dashboardOwner } from './dashboardFixtures.ts'
 import { modelsData } from './modelsFixtures.ts'
+import { keysCreated, keysData, keysEmptyBalance } from './keysFixtures.ts'
 import { lowBilling, memberBilling, ownerBilling } from './billingFixtures.ts'
 import { logsData, logsFilteredData, logsPage, performanceFull, providersFull, usageData, usageEmpty, usageFull, usageTabData, usageUnavailable } from './usageFixtures.ts'
 
@@ -176,6 +177,37 @@ export const cases: VisualCase[] = [
       await expect(page.locator('.user-model-card')).toHaveCount(8)
     },
   },
+  // API keys: the list in every state, the create dialog with limits on, the new key shown once,
+  // the revoke confirmation and the empty-balance state (create disabled).
+  { name: 'keys', path: '/me/keys', persona: 'member', ready: '.user-list .user-list-row', full: true, overrides: keysData },
+  {
+    name: 'keys-create', path: '/me/keys', persona: 'member', ready: '.user-list .user-list-row', overrides: keysData,
+    act: async (page) => {
+      await page.click('.overview-heading .admin-button')
+      await page.locator('dialog[open] .limit-master .admin-switch').click()
+      await page.locator('dialog[open] .limit-row').nth(0).locator('.admin-switch').click()
+      await page.locator('dialog[open] .limit-row').nth(4).locator('.admin-switch').click()
+      await page.locator('dialog[open] .model-pick-row').first().click()
+      await page.locator('dialog[open] .model-pick-row.is-on').waitFor()
+    },
+  },
+  {
+    name: 'keys-created', path: '/me/keys', persona: 'member', ready: '.user-list .user-list-row', overrides: keysCreated,
+    act: async (page) => {
+      await page.click('.overview-heading .admin-button')
+      await page.fill('dialog[open] input[maxlength="60"]', 'New laptop')
+      await page.click('dialog[open] button[type="submit"]')
+      await page.locator('dialog[open] pre.user-code').waitFor()
+    },
+  },
+  {
+    name: 'keys-revoke', path: '/me/keys', persona: 'member', ready: '.user-list .user-list-row', overrides: keysData,
+    act: async (page) => {
+      await page.click('.user-list-row:nth-child(2) .admin-button-danger')
+      await page.locator('dialog[open] .admin-modal-message').waitFor()
+    },
+  },
+  { name: 'keys-empty-balance', path: '/me/keys', persona: 'member', ready: '.user-balance-banner ~ .user-list .user-list-row', overrides: keysEmptyBalance },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }

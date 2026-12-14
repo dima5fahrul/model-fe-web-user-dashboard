@@ -1,6 +1,7 @@
 <script lang="ts">
   import { validRange, type DateRange, type RangePreset } from "../../../shared/domain/dateRange";
   import { locale } from "../../../shared/i18n/locale.svelte";
+  import { keepLatest } from "../application/keepLatest.svelte";
   import DateField from "./DateField.svelte";
   import "./usage.css";
 
@@ -10,11 +11,12 @@
     { id: "today", label: locale.ui("Today") }, { id: "7", label: locale.ui("7 days") }, { id: "30", label: locale.ui("30 days") },
     { id: "90", label: locale.ui("90 days") }, { id: "all", label: locale.ui("All data") },
   ]);
-  // The inputs show the edited dates; a new range from outside replaces them.
+  // The inputs show the edited dates; a new range from outside replaces them, a null range keeps them.
+  const shown = keepLatest(() => range);
   let edited = $state<{ source: DateRange | null; value: DateRange } | null>(null);
-  const draft = $derived(edited && edited.source === range ? edited.value : (range ?? { from: "", to: "" }));
+  const draft = $derived(edited && edited.source === shown.value ? edited.value : (shown.value ?? { from: "", to: "" }));
   const bad = $derived(draft.from !== "" && draft.to !== "" && !validRange(draft));
-  const set = (next: DateRange) => { edited = { source: range, value: next }; if (validRange(next)) onCustom(next); };
+  const set = (next: DateRange) => { edited = { source: shown.value, value: next }; if (validRange(next)) onCustom(next); };
 </script>
 
 <div class="usage-range">

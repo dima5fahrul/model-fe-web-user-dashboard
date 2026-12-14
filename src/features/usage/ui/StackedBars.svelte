@@ -54,12 +54,12 @@
           <text x={L - 6} y={y(max * r) + 3} text-anchor="end" class="usage-axis">{f.compact(max * r)}</text>
         </g>
       {/each}
-      {#each days as d, i (d)}
+      {#each days, i (i)}
         <g opacity={idx === null || idx === i ? 1 : 0.55}>
           {#each paths(i) as s (s.id)}<path d={s.d} fill={s.color} stroke="var(--bg-elevated)" stroke-width={1} />{/each}
         </g>
       {/each}
-      {#each days as d, i (d)}
+      {#each days as d, i (i)}
         {#if i % labelEvery === 0}<text x={cx(i)} y={H - 6} text-anchor="middle" class="usage-axis">{f.day(d)}</text>{/if}
       {/each}
     </svg>

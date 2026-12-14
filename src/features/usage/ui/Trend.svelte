@@ -43,17 +43,17 @@
         <text x={L - 6} y={y(tv) + 3} text-anchor="end" class="usage-axis">{kind === "line" ? format(tv) : f.compact(tv)}</text>
       </g>
     {/each}
-    {#each points as pt, i (pt.date)}
+    {#each points as pt, i (i)}
       {#if i % labelEvery === 0}<text x={px(i)} y={H - 6} text-anchor="middle" class="usage-axis">{f.day(pt.date)}</text>{/if}
     {/each}
     {#if kind === "line"}
       {#if points.length > 1}<path d={`${line} L${x(points.length - 1)} ${y(0)} L${x(0)} ${y(0)} Z`} class="usage-area" />{/if}
       <path d={line} class="usage-line" />
       {#if points.length <= 40}
-        {#each points as pt, i (pt.date)}<circle cx={x(i)} cy={y(pt.value)} r={2.5} class="usage-dot" />{/each}
+        {#each points as pt, i (i)}<circle cx={x(i)} cy={y(pt.value)} r={2.5} class="usage-dot" />{/each}
       {/if}
     {:else}
-      {#each points as pt, i (pt.date)}
+      {#each points as pt, i (i)}
         <path class="usage-bar" d={bar(i, pt.value)} opacity={idx === null || idx === i ? 1 : 0.5} />
       {/each}
     {/if}

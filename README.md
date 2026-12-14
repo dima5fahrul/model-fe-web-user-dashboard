@@ -108,3 +108,5 @@ npm run test:visual -- -g login      # satu kasus
 ```
 
 Tidak dijalankan di CI karena runner tidak punya checkout prototype. Detail: `tests/visual/README.md`.
+
+Versi `@playwright/test` di `package.json` (dipin persis, 1.66.0) dan tag image CI `mcr.microsoft.com/playwright:v1.66.0-noble` di `.gitlab-ci.yml` harus selalu dinaikkan bersamaan.

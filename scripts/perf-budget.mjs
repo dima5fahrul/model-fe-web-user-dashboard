@@ -15,7 +15,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 
-const BUDGET_KB = Number(process.env.BUDGET_KB ?? 140) // measured first-load JS is about 127 KB gzip
+const BUDGET_KB = Number(process.env.BUDGET_KB ?? 100) // measured first-load JS is about 82.6 KB gzip
 const dist = new URL('../dist/', import.meta.url).pathname
 const assets = join(dist, 'assets')
 let files

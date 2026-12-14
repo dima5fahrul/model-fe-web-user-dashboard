@@ -1,5 +1,4 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
   import type { RouteSnapshot } from "sv-router";
   import { locale } from "../../../shared/i18n/locale.svelte";
   import { searchParam } from "../../../shared/routing/searchParam.svelte";
@@ -9,10 +8,13 @@
   import RangeBar from "./RangeBar.svelte";
   import FilterBar from "./FilterBar.svelte";
   import UsageTab from "./UsageTab.svelte";
+  import ProviderTab from "./ProviderTab.svelte";
+  import PerformanceTab from "./PerformanceTab.svelte";
+  import LogsTab from "./LogsTab.svelte";
   import "../../../shared/ui/styles/HomePage.css";
   import "../../../shared/ui/styles/user.css";
 
-  let { route, children }: { route: RouteSnapshot; children?: Snippet } = $props();
+  let { route }: { route: RouteSnapshot } = $props();
   const r = createUsageRange();
   const tabParam = searchParam("tab");
   const tab = $derived(usageTab(tabParam.value, route.pathname));
@@ -37,6 +39,8 @@
       <button type="button" role="tab" aria-selected={tab === id} onclick={() => tabParam.set(id)}>{labels[id]}</button>
     {/each}
   </div>
+  {#if tab === "logs"}<LogsTab range={r.range} />{/if}
   {#if tab === "usage"}<UsageTab {qs} />{/if}
+  {#if tab === "provider"}<ProviderTab {qs} />{/if}
+  {#if tab === "performance"}<PerformanceTab {qs} />{/if}
 </section>
-{@render children?.()}

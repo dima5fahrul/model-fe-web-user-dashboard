@@ -19,7 +19,8 @@ export const routes = {
     "/": { hooks: { beforeLoad: redirectToMe }, "/": Placeholder },
     "/me": page,
     "/me/usage": () => import("../features/usage/ui/UsagePage.svelte"),
-    "/me/logs": page,
+    // Same page as /me/usage, opened on the Logs tab (usageTab() reads the path).
+    "/me/logs": () => import("../features/usage/ui/UsagePage.svelte"),
     "/me/models": page,
     "/me/billing": page,
     "/me/keys": page,

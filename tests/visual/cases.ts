@@ -1,8 +1,8 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { apiError } from './mockApi.ts'
 import type { Fixtures } from './mockApi.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
-import { usageData, usageEmpty, usageFull, usageUnavailable } from './usageFixtures.ts'
+import { logsData, logsFilteredData, logsPage, performanceFull, providersFull, usageData, usageEmpty, usageFull, usageTabData, usageUnavailable } from './usageFixtures.ts'
 
 export type Side = 'prototype' | 'portal'
 
@@ -87,6 +87,36 @@ export const cases: VisualCase[] = [
   // Usage page (Usage tab). No mask: the whole page is compared.
   { name: 'usage', path: '/me/usage', persona: 'member', ready: '.usage-grid-2 .usage-donut-ring', full: true, overrides: usageData(usageFull) },
   { name: 'usage-unavailable', path: '/me/usage', persona: 'member', ready: '.usage-note', overrides: usageData(usageUnavailable) },
+  { name: 'usage-provider', path: '/me/usage?tab=provider', persona: 'member', ready: '.usage-table tbody tr', full: true, overrides: usageTabData('providers', providersFull) },
+  { name: 'usage-performance', path: '/me/usage?tab=performance', persona: 'member', ready: '.usage-perf-charts .usage-dot', full: true, overrides: usageTabData('performance', performanceFull) },
+  { name: 'logs', path: '/me/logs', persona: 'member', ready: '.logs-table tbody tr', full: true, overrides: logsData },
+  {
+    name: 'logs-detail', path: '/me/logs', persona: 'member', ready: '.logs-table tbody tr', overrides: logsData,
+    act: async (page) => {
+      await page.locator('.logs-table tbody tr').first().locator('button').click()
+      await page.locator('dialog .logs-meta').waitFor()
+    },
+  },
+  {
+    name: 'logs-filtered', path: '/me/logs', persona: 'member', ready: '.logs-table tbody tr', overrides: logsFilteredData,
+    act: async (page) => {
+      await page.locator('.logs-filters [role="combobox"]').nth(2).click()
+      await page.locator('[role="option"]:has-text("Gagal")').click()
+      await expect(page.locator('.logs-table tbody tr')).toHaveCount(5)
+      await page.fill('.logs-filters input[type="search"]', 'laporan')
+      await expect(page.locator('.logs-table tbody tr')).toHaveCount(2)
+    },
+  },
+  {
+    // A Select dropdown left open on a real page: the popup position must match the prototype's.
+    // No rows, so the page fits the 900 px viewport: the full-page screenshot then needs no resize,
+    // which would close the popup (Radix and the portal both close a Select on window resize).
+    name: 'logs-select-open', path: '/me/logs', persona: 'member', ready: '.logs-filters + .user-empty', overrides: { ...logsData, 'GET /api/v1/me/logs': { ...logsPage, total: 0, items: [] } },
+    act: async (page) => {
+      await page.locator('.logs-filters [role="combobox"]').first().click()
+      await page.locator('[role="listbox"] [role="option"]').last().waitFor()
+    },
+  },
   { name: 'usage-empty', path: '/me/usage', persona: 'member', ready: '.usage-analytics .user-note', overrides: usageData(usageEmpty) },
 ]
 

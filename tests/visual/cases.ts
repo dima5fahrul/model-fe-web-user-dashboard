@@ -4,6 +4,7 @@ import type { Fixtures } from './mockApi.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
 import { dashboardEmptyBalance, dashboardMember, dashboardNoUsage, dashboardOwner } from './dashboardFixtures.ts'
 import { modelsData } from './modelsFixtures.ts'
+import { guidesData } from './guidesFixtures.ts'
 import { keysCreated, keysData, keysEmptyBalance } from './keysFixtures.ts'
 import { smartCreated, smartDisabled, smartFull, smartStatsDown } from './smartFixtures.ts'
 import { lowBilling, memberBilling, ownerBilling } from './billingFixtures.ts'
@@ -297,6 +298,18 @@ export const cases: VisualCase[] = [
   },
   { name: 'smart-stats-unavailable', path: '/me/smart-routing', persona: 'member', ready: `.usage-note ~ .smart-keys-panel ${smartReady}`, overrides: smartStatsDown },
   { name: 'smart-disabled', path: '/me/smart-routing', persona: 'member', ready: '.overview-panel.user-empty p', full: true, overrides: smartDisabled },
+  { name: 'guides', path: '/me/guides', persona: 'member', ready: '.overview-panel pre.user-code', full: true, overrides: guidesData },
+  {
+    // Claude Code tab, model picker open and filtered by a search.
+    name: 'guides-filtered', path: '/me/guides', persona: 'member', ready: '.overview-panel pre.user-code', overrides: guidesData,
+    act: async (page) => {
+      await page.getByRole('tab', { name: 'Claude Code' }).click()
+      await page.click('.user-model-select .msel-trigger')
+      await page.fill('.msel-panel input', 'claude')
+      // claude-sonnet-v1..v4 and the long preview id that contains "claude".
+      await expect(page.locator('.msel-list li')).toHaveCount(5)
+    },
+  },
   { name: 'keys-empty-balance', path: '/me/keys', persona: 'member', ready: '.user-balance-banner ~ .user-list .user-list-row', overrides: keysEmptyBalance },
 ]
 

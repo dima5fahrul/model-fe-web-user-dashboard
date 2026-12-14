@@ -1,6 +1,6 @@
 <script lang="ts">
   // Usage first: like the prototype (AccountSummary -> UsageBits), usage.css comes before HomePage.css
-  // and user.css (the billing index brings those two, so it comes after).
+  // and user.css (the billing index brings those two, so it comes after). Guarded by src/app/cssOrder.test.ts.
   import { createUsage, createUsageRange, ModelAnalytics, RangeBar, TierPanel, UnavailableNote, UsageKpis } from "../../usage";
   import { EmptyBalanceBanner } from "../../billing";
   import { ownedCompany } from "../../../shared/domain/me";

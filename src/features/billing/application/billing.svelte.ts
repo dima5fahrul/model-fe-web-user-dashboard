@@ -1,16 +1,16 @@
 // Reads and actions of the billing pages.
 import { createApiResource, type ApiResource } from "../../../shared/application/resource.svelte";
 import { ApiError } from "../../../shared/data/apiClient";
-import type { MeBalanceTx, MeBilling, MeProfile } from "../../../shared/domain/me";
+import type { MeBalanceTx, MeBilling } from "../../../shared/domain/me";
 import type { OrgOverview } from "../../../shared/domain/org";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import type { UiMessage } from "../../../shared/i18n/messages";
-import { BILLING_PATH, PROFILE_PATH, postTopup, showInvoice, type BillingSource } from "../data/billingRepository";
+import { BILLING_PATH, postTopup, showInvoice, type BillingSource } from "../data/billingRepository";
 
 export { companySource, orgBase, personalSource, type BillingSource } from "../data/billingRepository";
 
 export const createBilling = (): ApiResource<MeBilling> => createApiResource<MeBilling>(() => BILLING_PATH);
-export const createProfile = (): ApiResource<MeProfile> => createApiResource<MeProfile>(() => PROFILE_PATH);
+export { createProfile } from "../../../shared/application/profile.svelte";
 export const createOrgOverview = (base: () => string): ApiResource<OrgOverview> => createApiResource<OrgOverview>(base);
 export const createTransactions = (path: () => string): ApiResource<{ items: MeBalanceTx[]; total: number }> => createApiResource(path);
 

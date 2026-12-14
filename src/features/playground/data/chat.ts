@@ -5,7 +5,6 @@ import { getToken } from "../../../shared/data/token";
 import type { ChatRequest, Routed } from "../domain/chat";
 
 export const CHAT_PATH = "/api/v1/me/chat";
-export const PROFILE_PATH = "/api/v1/me/profile";
 
 // Calls onDelta with each piece of the answer; onRouted with the model Smart Routing picked.
 export async function apiChatStream(body: ChatRequest, onDelta: (piece: string) => void, signal: AbortSignal, onRouted?: (r: Routed) => void): Promise<void> {

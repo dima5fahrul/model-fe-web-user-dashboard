@@ -4,7 +4,6 @@ import { MODELS_PATH } from "../../models";
 
 export const KEYS_PATH = "/api/v1/me/keys";
 export const CONFIG_PATH = "/api/v1/me/config";
-export const PROFILE_PATH = "/api/v1/me/profile";
 export { MODELS_PATH };
 
 // The response carries the full secret once; the caller shows it and keeps it nowhere else.

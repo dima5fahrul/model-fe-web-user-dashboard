@@ -1,17 +1,16 @@
 // Reads and actions of the company page.
 import { createApiResource, type ApiResource } from "../../../shared/application/resource.svelte";
 import { ApiError } from "../../../shared/data/apiClient";
-import type { MeProfile } from "../../../shared/domain/me";
 import type { OrgKey, OrgOverview, OrgUnit } from "../../../shared/domain/org";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import { limitsPayload, type LimitsDraft } from "../../keys";
 import {
-  deleteOrgKey, deleteUnit, keysPath, patchOrgKeyLimits, patchUnit, postOrgKey, postUnit, PROFILE_PATH, unitsPath,
+  deleteOrgKey, deleteUnit, keysPath, patchOrgKeyLimits, patchUnit, postOrgKey, postUnit, unitsPath,
 } from "../data/companyRepository";
 
 export { orgBase, modelsPath } from "../data/companyRepository";
 
-export const createProfile = (): ApiResource<MeProfile> => createApiResource<MeProfile>(() => PROFILE_PATH);
+export { createProfile } from "../../../shared/application/profile.svelte";
 export const createOverview = (base: () => string | null): ApiResource<OrgOverview> => createApiResource<OrgOverview>(base);
 export const createUnits = (base: () => string): ApiResource<OrgUnit[]> => createApiResource<OrgUnit[]>(() => unitsPath(base()));
 export const createOrgKeys = (base: () => string): ApiResource<OrgKey[]> => createApiResource<OrgKey[]>(() => keysPath(base()));

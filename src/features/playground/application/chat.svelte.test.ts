@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/data/apiClient";
-import { createChat } from "./chat.svelte";
+import { createProfile as sharedProfile } from "../../../shared/application/profile.svelte";
+import { createChat, createProfile } from "./chat.svelte";
 
 describe("createChat", () => {
   it("streams the reply into the last turn with the routed model", async () => {
@@ -24,5 +25,9 @@ describe("createChat", () => {
     await sent;
     expect(chat.error).toBeNull();
     expect(chat.busy).toBe(false);
+  });
+
+  it("reads the avatar's profile through the shared profile loader", () => {
+    expect(createProfile).toBe(sharedProfile);
   });
 });

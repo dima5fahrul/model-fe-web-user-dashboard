@@ -1,14 +1,14 @@
 // Reads and actions of the API keys page.
 import { createApiResource, type ApiResource } from "../../../shared/application/resource.svelte";
 import { ApiError } from "../../../shared/data/apiClient";
-import type { MeConfig, MeKey, MeModel, MeProfile } from "../../../shared/domain/me";
+import type { MeConfig, MeKey, MeModel } from "../../../shared/domain/me";
 import { locale } from "../../../shared/i18n/locale.svelte";
-import { CONFIG_PATH, KEYS_PATH, MODELS_PATH, PROFILE_PATH, postKey, removeKeyById, revokeKeyById } from "../data/keysRepository";
+import { CONFIG_PATH, KEYS_PATH, MODELS_PATH, postKey, removeKeyById, revokeKeyById } from "../data/keysRepository";
 import { limitsPayload, limitsProblem, type LimitsDraft } from "../domain/limits";
 
 export const createKeys = (): ApiResource<MeKey[]> => createApiResource<MeKey[]>(() => KEYS_PATH);
 export const createConfig = (): ApiResource<MeConfig> => createApiResource<MeConfig>(() => CONFIG_PATH);
-export const createProfile = (): ApiResource<MeProfile> => createApiResource<MeProfile>(() => PROFILE_PATH);
+export { createProfile } from "../../../shared/application/profile.svelte";
 // modelsPath: whose models a key may be limited to (a company key uses the company's list).
 export const createModelList = (path: () => string | undefined = () => undefined): ApiResource<MeModel[]> =>
   createApiResource<MeModel[]>(() => path() ?? MODELS_PATH);

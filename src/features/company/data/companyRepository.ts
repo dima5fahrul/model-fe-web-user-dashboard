@@ -1,7 +1,6 @@
 // API of the company page (gateway /api/v1/org/:id); reads go through createApiResource (shared/application).
 import { apiDelete, apiPatch, apiPost } from "../../../shared/data/apiClient";
 
-export const PROFILE_PATH = "/api/v1/me/profile";
 export const orgBase = (orgId: string): string => `/api/v1/org/${orgId}`;
 export const unitsPath = (base: string): string => `${base}/units`;
 export const keysPath = (base: string): string => `${base}/keys`;

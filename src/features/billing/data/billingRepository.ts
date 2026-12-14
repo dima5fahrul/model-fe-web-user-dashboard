@@ -4,7 +4,6 @@ import { openInvoice } from "../../../shared/data/invoice";
 import type { Lang } from "../../../shared/i18n/i18n";
 
 export const BILLING_PATH = "/api/v1/me/billing";
-export const PROFILE_PATH = "/api/v1/me/profile";
 export const orgBase = (orgId: string): string => `/api/v1/org/${orgId}`;
 
 // Where one account's money lives: the personal wallet or a company wallet (P:CompanyBillingTab).

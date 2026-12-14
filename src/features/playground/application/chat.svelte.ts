@@ -1,14 +1,12 @@
 // The playground conversation: the thread, the request in flight and its error.
 import { markCacheStale } from "../../../shared/application/queryClient";
-import { createApiResource, type ApiResource } from "../../../shared/application/resource.svelte";
 import { ApiError } from "../../../shared/data/apiClient";
 import { locale } from "../../../shared/i18n/locale.svelte";
-import { apiChatStream, PROFILE_PATH } from "../data/chat";
-import type { MeProfile } from "../../../shared/domain/me";
+import { apiChatStream } from "../data/chat";
 import { chatRequest, type Routed, type Turn } from "../domain/chat";
 
 // The avatar of the user's turns shows the first letter of their name.
-export const createProfile = (): ApiResource<MeProfile> => createApiResource<MeProfile>(() => PROFILE_PATH);
+export { createProfile } from "../../../shared/application/profile.svelte";
 
 export interface Chat {
   readonly thread: Turn[];

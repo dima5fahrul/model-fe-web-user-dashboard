@@ -6,15 +6,16 @@ import { session } from "../../../shared/application/session.svelte";
 import { goTo, reloadPage } from "../../../shared/data/browser";
 import { readStorage, writeStorage } from "../../../shared/data/storage";
 import type { MeConfig, MeProfile } from "../../../shared/domain/me";
+import { PROFILE_PATH } from "../../../shared/data/profile";
+import { createProfile } from "../../../shared/application/profile.svelte";
 
-const PROFILE_PATH = "/api/v1/me/profile";
 const CONFIG_PATH = "/api/v1/me/config";
 const COLLAPSED_KEY = "ai_gateway_sidebar_collapsed";
 
 // Call during component init (the resources live as long as the component).
 export function createShellData(): { profile: ApiResource<MeProfile>; config: ApiResource<MeConfig> } {
   return {
-    profile: createApiResource<MeProfile>(() => PROFILE_PATH),
+    profile: createProfile(),
     config: createApiResource<MeConfig>(() => CONFIG_PATH),
   };
 }

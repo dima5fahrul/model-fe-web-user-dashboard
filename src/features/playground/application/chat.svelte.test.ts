@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { ApiError } from "../../../shared/data/apiClient";
+import { createChat } from "./chat.svelte";
+
+describe("createChat", () => {
+  it("streams the reply into the last turn with the routed model", async () => {
+    const chat = createChat(async (_b, onDelta, _s, onRouted) => { onRouted?.({ model: "gpt", tier: "light" }); onDelta("Ha"); onDelta("lo"); });
+    await chat.send("auto", "hi");
+    expect(chat.thread).toEqual([{ role: "user", text: "hi" }, { role: "bot", text: "Halo", routed: { model: "gpt", tier: "light" } }]);
+    expect(chat.busy).toBe(false);
+  });
+
+  it("drops the empty reply and keeps the error code on failure", async () => {
+    const chat = createChat(async () => { throw new ApiError("INSUFFICIENT_BALANCE", "x", 402); });
+    await chat.send("m", "hi");
+    expect(chat.thread).toEqual([{ role: "user", text: "hi" }]);
+    expect(chat.error).toBe("INSUFFICIENT_BALANCE");
+  });
+
+  it("stays silent when aborted (leaving the page)", async () => {
+    const chat = createChat((_b, _d, signal) => new Promise((_r, reject) => signal.addEventListener("abort", () => reject(new DOMException("a", "AbortError")))));
+    const sent = chat.send("m", "hi");
+    chat.abort();
+    await sent;
+    expect(chat.error).toBeNull();
+    expect(chat.busy).toBe(false);
+  });
+});

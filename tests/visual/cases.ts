@@ -5,6 +5,7 @@ import type { Lang, Persona, Theme } from './personas.ts'
 import { dashboardEmptyBalance, dashboardMember, dashboardNoUsage, dashboardOwner } from './dashboardFixtures.ts'
 import { modelsData } from './modelsFixtures.ts'
 import { guidesData } from './guidesFixtures.ts'
+import { playgroundData, playgroundReply, REPLY } from './playgroundFixtures.ts'
 import { keysCreated, keysData, keysEmptyBalance } from './keysFixtures.ts'
 import { smartCreated, smartDisabled, smartFull, smartStatsDown } from './smartFixtures.ts'
 import { lowBilling, memberBilling, ownerBilling } from './billingFixtures.ts'
@@ -56,6 +57,16 @@ const openSmartWizard = async (page: Page) => {
   await page.fill('dialog[open] input[maxlength="60"]', 'Support bot 2')
   await page.click('dialog[open] button[type="submit"]')
   await page.locator('dialog[open] .smart-setup').waitFor()
+}
+
+// Playground: the picker has the "auto" option (config) and the chat models.
+// The prototype's playground does not import user.css (its chat styles live there): opened directly it
+// renders unstyled, so both apps are compared after a client-side visit from the guides page, as a user arrives.
+const guidesReady = '.overview-panel pre.user-code'
+const openPlayground = async (page: Page) => {
+  // dispatchEvent: at 390 the menu is closed and the link hidden; both routers handle the click.
+  await page.locator('.app-nav a[href$="/me/chat"]').first().dispatchEvent('click')
+  await page.locator('.user-composer-model select:has(option[value="auto"] + option[value="gpt-4o-v1"])').waitFor()
 }
 
 // The account cards load separately from the usage data that `ready` waits for.
@@ -298,16 +309,27 @@ export const cases: VisualCase[] = [
   },
   { name: 'smart-stats-unavailable', path: '/me/smart-routing', persona: 'member', ready: `.usage-note ~ .smart-keys-panel ${smartReady}`, overrides: smartStatsDown },
   { name: 'smart-disabled', path: '/me/smart-routing', persona: 'member', ready: '.overview-panel.user-empty p', full: true, overrides: smartDisabled },
-  { name: 'guides', path: '/me/guides', persona: 'member', ready: '.overview-panel pre.user-code', full: true, overrides: guidesData },
+  { name: 'guides', path: '/me/guides', persona: 'member', ready: guidesReady, full: true, overrides: guidesData },
   {
     // Claude Code tab, model picker open and filtered by a search.
-    name: 'guides-filtered', path: '/me/guides', persona: 'member', ready: '.overview-panel pre.user-code', overrides: guidesData,
+    name: 'guides-filtered', path: '/me/guides', persona: 'member', ready: guidesReady, overrides: guidesData,
     act: async (page) => {
       await page.getByRole('tab', { name: 'Claude Code' }).click()
       await page.click('.user-model-select .msel-trigger')
       await page.fill('.msel-panel input', 'claude')
       // claude-sonnet-v1..v4 and the long preview id that contains "claude".
       await expect(page.locator('.msel-list li')).toHaveCount(5)
+    },
+  },
+  { name: 'playground', path: '/me/guides', persona: 'member', ready: guidesReady, full: true, overrides: playgroundData, act: openPlayground },
+  {
+    name: 'playground-reply', path: '/me/guides', persona: 'member', ready: guidesReady, overrides: playgroundReply,
+    act: async (page) => {
+      await openPlayground(page)
+      await page.fill('.user-composer-box textarea', 'Beri saya ide judul artikel')
+      await page.press('.user-composer-box textarea', 'Enter')
+      await expect(page.locator('.user-msg.bot .user-bubble')).toHaveText(REPLY)
+      await page.locator('.user-msg.bot .user-routed').waitFor()
     },
   },
   { name: 'keys-empty-balance', path: '/me/keys', persona: 'member', ready: '.user-balance-banner ~ .user-list .user-list-row', overrides: keysEmptyBalance },

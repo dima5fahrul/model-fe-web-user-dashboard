@@ -34,9 +34,12 @@ export function invalidateIfMutatedSince(epoch: number, queryKey: readonly unkno
   setTimeout(() => void queryClient.invalidateQueries({ queryKey, exact: true, refetchType: "none" }), 0);
 }
 
+// Something outside the API client may have changed server data (a playground reply spends balance).
+export function markCacheStale(): void {
+  mutationEpoch++;
+  void queryClient.invalidateQueries({ refetchType: "none" });
+}
+
 export function installMutationInvalidation(): () => void {
-  return onMutationSettled(() => {
-    mutationEpoch++;
-    void queryClient.invalidateQueries({ refetchType: "none" });
-  });
+  return onMutationSettled(markCacheStale);
 }

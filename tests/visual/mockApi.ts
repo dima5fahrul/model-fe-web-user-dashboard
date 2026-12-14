@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test'
 import type { Persona } from './personas.ts'
 
 // A fixture value is the envelope `data`. Wrap it with `respond()` for another status or an error.
-export interface FixtureResponse { $status: number; $body: unknown }
+export interface FixtureResponse { $status: number; $body: unknown; $contentType?: string; $headers?: Record<string, string> }
 export type Fixtures = Record<string, unknown> // key: "METHOD /api/v1/path"
 
 export function respond(status: number, body: unknown): FixtureResponse {
@@ -12,6 +12,11 @@ export function respond(status: number, body: unknown): FixtureResponse {
 }
 export function apiError(status: number, code: string, message = code): FixtureResponse {
   return respond(status, { data: null, error: { code, message } })
+}
+
+// A server-sent event stream (the playground's POST /api/v1/me/chat): `body` is sent as is.
+export function sse(body: string, headers: Record<string, string> = {}): FixtureResponse {
+  return { $status: 200, $body: body, $contentType: 'text/event-stream', $headers: headers }
 }
 
 function isResponse(v: unknown): v is FixtureResponse {
@@ -44,6 +49,9 @@ export async function mockApi(page: Page, persona: Persona, overrides: Fixtures 
       return route.fulfill({ status: 599, contentType: 'application/json', body: JSON.stringify({ data: null, error: { code: 'NO_FIXTURE', message: exact } }) })
     }
     const value = table[key]
+    if (isResponse(value) && value.$contentType) {
+      return route.fulfill({ status: value.$status, contentType: value.$contentType, headers: value.$headers, body: String(value.$body) })
+    }
     const { status, body } = isResponse(value)
       ? { status: value.$status, body: value.$body }
       : { status: 200, body: { data: value, error: null } }

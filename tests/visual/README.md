@@ -27,7 +27,8 @@ Playwright starts the dev servers (prototype on 5173, portal on 5174, portal wit
 - `mockApi.ts`: intercepts `**/api/v1/**`. Fixtures are layered `fixtures/common.json` <
   `fixtures/<persona>.json` < `case.overrides`, keyed `"METHOD /api/v1/path"` (an exact
   `"GET /api/v1/x?days=7"` key wins over the bare path). A value is the envelope `data`; use
-  `respond(status, body)` or `apiError(status, code)` for anything else. `POST /api/v1/rum/vitals`
+  `respond(status, body)` or `apiError(status, code)` for anything else. `sse(body, headers)` answers with a raw
+  `text/event-stream` body (the playground's `POST /api/v1/me/chat`, which is inside `/api/v1/`). `POST /api/v1/rum/vitals`
   answers 204. **Any request without a fixture fails the test**, and the message lists every
   missing `METHOD /path?query`.
 - `compare.ts`: `expectSameDom` (comments, `value`/`checked`/`selected` stripped, generated ids

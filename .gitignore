@@ -25,3 +25,7 @@ dist-ssr
 test-results
 playwright-report
 .superpowers/
+
+# Vercel
+.vercel
+.vercel-out

@@ -1,7 +1,5 @@
 // Data for `npm run dev:mock`: the visual harness fixtures merged into one table per persona,
 // so every page of the portal has something to show without a gateway.
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import type { Fixtures } from '../tests/visual/mockApi.ts'
 import { memberBilling, ownerBilling } from '../tests/visual/billingFixtures.ts'
 import { companyData } from '../tests/visual/companyFixtures.ts'
@@ -22,11 +20,9 @@ function allKeys(): unknown[] {
   return merged.filter((k) => !seen.has(k.id) && seen.add(k.id))
 }
 
-function personaFile(root: string, persona: MockPersona): Fixtures {
-  return JSON.parse(readFileSync(join(root, 'tests/visual/fixtures', `${persona}.json`), 'utf8')) as Fixtures
-}
-
-export function fixturesFor(root: string, persona: MockPersona): Fixtures {
+// personaRows: tests/visual/fixtures/<persona>.json (read with node:fs by plugin.ts, bundled by
+// mock/browser/install.ts), so this file runs in both the dev server and the mock build.
+export function fixturesFor(persona: MockPersona, personaRows: Fixtures): Fixtures {
   const shared: Fixtures = {
     ...usageData(usageFull),
     ...usageTabData('providers', providersFull),
@@ -43,5 +39,5 @@ export function fixturesFor(root: string, persona: MockPersona): Fixtures {
     'GET /api/v1/me/keys': allKeys(),
   }
   const org: Fixtures = persona === 'owner' ? { ...ownerBilling, ...companyData } : {}
-  return { ...shared, ...org, ...personaFile(root, persona) }
+  return { ...shared, ...org, ...personaRows }
 }

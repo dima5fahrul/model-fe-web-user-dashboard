@@ -7,6 +7,7 @@
     "dev": "vite",
     "dev:mock": "vite --mode mock",
     "build": "svelte-check && vite build",
+    "build:mock": "svelte-check && vite build --mode mock",
     "lint": "oxlint && depcruise src && tsc -p tests/visual/tsconfig.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
     "test:visual": "playwright test -c tests/visual",

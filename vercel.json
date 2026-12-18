@@ -2,25 +2,44 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "npm run build && rm -rf .vercel-out && mkdir -p .vercel-out/app && cp -R dist/. .vercel-out/app/",
+  "buildCommand": "npm run build:mock && rm -rf .vercel-out && mkdir -p .vercel-out/app && cp -R dist/. .vercel-out/app/",
   "outputDirectory": ".vercel-out",
   "redirects": [
-    { "source": "/", "destination": "/app/", "permanent": false },
-    { "source": "/app", "destination": "/app/", "permanent": true }
+    {
+      "source": "/",
+      "destination": "/app/",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "destination": "/app/",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://modexa.linkit360.ai/api/:path*" },
-    { "source": "/v1/:path*", "destination": "https://modexa.linkit360.ai/v1/:path*" },
-    { "source": "/app/:path*", "destination": "/app/index.html" }
+    {
+      "source": "/app/:path*",
+      "destination": "/app/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/app/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
       "source": "/app/((?!assets/).*)",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
   ]
 }

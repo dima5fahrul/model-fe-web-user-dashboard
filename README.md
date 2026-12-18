@@ -25,8 +25,21 @@ npm run dev:mock                          # http://localhost:5174, API dijawab d
 Login dengan password apa saja. Email berawalan `member` (misalnya `member@acme.test`) masuk sebagai
 anggota, email lain masuk sebagai pemilik perusahaan (dengan menu Manajemen Perusahaan). Datanya diambil
 dari fixture tes visual (`tests/visual/*Fixtures.ts`, digabung di `mock/fixtures.ts`). Perubahan data
-(buat kunci, isi saldo, ubah nama) hanya pura-pura dan hilang saat server dimatikan. Mode ini hanya
-untuk dev server, tidak ikut ke build produksi.
+(buat kunci, isi saldo, ubah nama) hanya pura-pura dan hilang saat server dimatikan. Build biasa
+(`npm run build`) tidak membawa mock ini.
+
+### Prototipe di Vercel (build mock)
+
+```sh
+npm run build:mock                        # dist/ statis, API dijawab di browser dari fixture yang sama
+```
+
+`https://modexa-user-dashboard.vercel.app/app/` dibangun dengan `build:mock` (lihat `vercel.json`): tidak
+ada gateway, tidak ada request ke server asli. `mock/plugin.ts` (`mockBuild`) memuat
+`mock/browser/install.ts` sebelum aplikasi. File itu mengganti `fetch` untuk `/api` dan `/v1`, lalu langsung
+memasang sesi pemilik perusahaan demo (`owner@acme.test`), jadi pengunjung tidak perlu login atau daftar.
+Setelah Keluar, login dan registrasi menerima data apa saja (email berawalan `member` = tampilan anggota).
+Setiap push ke `main` di GitHub langsung di-deploy.
 
 ## Env
 

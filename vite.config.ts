@@ -13,6 +13,8 @@ export default defineConfig(async ({ command, mode }) => ({
   plugins: [
     svelte(),
     ...(command === 'serve' && mode === 'mock' ? [(await import('./mock/plugin.ts')).mockApi()] : []),
+    // `vite build --mode mock` (npm run build:mock): static prototype with the mock inside the page.
+    ...(command === 'build' && mode === 'mock' ? [(await import('./mock/plugin.ts')).mockBuild()] : []),
     // Precompressed .gz/.br next to every text asset: nginx serves them with gzip_static (and brotli_static where available).
     ...(command === 'build' ? [compression({ algorithms: ['gzip', 'brotliCompress'], exclude: [/\.(png|jpe?g|webp|avif|woff2?)$/i], threshold: 1024 })] : []),
   ],

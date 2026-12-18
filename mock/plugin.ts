@@ -1,7 +1,11 @@
 // `npm run dev:mock` (vite --mode mock): answers /api/v1 from fixtures instead of the gateway, so the
-// portal can be browsed without a backend. Dev server only; nothing here reaches the build.
+// portal can be browsed without a backend. `npm run build:mock` (mockBuild below) bakes the same mock
+// into a static build instead (mock/browser/install.ts); the normal build carries none of it.
 // Log in with any password: an email starting with "member" gets the member view, anything else the owner.
+import { readFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 import type { FixtureResponse, Fixtures } from '../tests/visual/mockApi.ts'
 import { fixturesFor, type MockPersona } from './fixtures.ts'
@@ -71,6 +75,10 @@ async function handleAuth(req: IncomingMessage, res: ServerResponse, path: strin
   return true
 }
 
+function personaFile(root: string, persona: MockPersona): Fixtures {
+  return JSON.parse(readFileSync(join(root, 'tests/visual/fixtures', `${persona}.json`), 'utf8')) as Fixtures
+}
+
 export function mockApi(): Plugin {
   const tables = new Map<MockPersona, Fixtures>()
   return {
@@ -78,7 +86,7 @@ export function mockApi(): Plugin {
     apply: 'serve',
     configureServer(server) {
       const table = (persona: MockPersona): Fixtures => {
-        if (!tables.has(persona)) tables.set(persona, fixturesFor(server.config.root, persona))
+        if (!tables.has(persona)) tables.set(persona, fixturesFor(persona, personaFile(server.config.root, persona)))
         return tables.get(persona) as Fixtures
       }
       server.middlewares.use(async (req, res, next) => {
@@ -103,6 +111,24 @@ export function mockApi(): Plugin {
         if (method === 'GET') return fail(res, 404, 'NOT_FOUND', 'no mock data for this request')
         return fail(res, 501, 'MOCK_READ_ONLY', 'Mock mode: changes are not saved')
       })
+    },
+  }
+}
+
+// `npm run build:mock`: the page loads mock/browser/install.ts before the app, and the fixture files'
+// imports of tests/visual/mockApi.ts (node:fs) resolve to its browser twin.
+export function mockBuild(): Plugin {
+  const browserApi = fileURLToPath(new URL('./browser/visualApi.ts', import.meta.url))
+  return {
+    name: 'modexa-mock-build',
+    apply: 'build',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      return importer && /(^|\/)mockApi(\.ts)?$/.test(source) ? browserApi : null
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler: () => [{ tag: 'script', attrs: { type: 'module', src: '/mock/browser/install.ts' }, injectTo: 'head' }],
     },
   }
 }
